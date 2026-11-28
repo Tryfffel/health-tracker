@@ -154,6 +154,9 @@
     else if (dow === 6) morning = { id:'HIuJA4xS4WM', why:'Söndagens höftflöde' };
     else morning = { id:STD, why:'Standardpasset' };
     if (!g && gOn(ymd(addDays(d,1))) && !lunch && dow < 5 && morning.id === STD) morning.why = 'Standardpasset, gym i morgon';
+    // Enskilda dagar med ett bestämt morgonpass (t.ex. kort pass en hängig dag).
+    var YOGA_OVERRIDE = { '2026-11-28': ['UxU8OCsNbYY', 'Kort och lugnt i dag, du är hängig'] };
+    if (YOGA_OVERRIDE[key]) morning = { id:YOGA_OVERRIDE[key][0], why:YOGA_OVERRIDE[key][1] };
     // Bonus: hot yin på SATS tisdag lunch (dagen efter måndagsgymmet). Frivilligt, morgonpasset gäller ändå.
     if (dow === 1 && !g) lunch = { id:'yin-sats', why:'Bonus om du hinner, återhämtning dagen efter gym' };
     return { key:key, dow:dow, gym:g, morning:morning, lunch:lunch };
