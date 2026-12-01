@@ -157,8 +157,6 @@
     // Enskilda dagar med ett bestämt morgonpass (t.ex. kort pass en hängig dag).
     var YOGA_OVERRIDE = { '2026-11-28': ['UxU8OCsNbYY', 'Kort och lugnt i dag, du är hängig'], '2026-11-29': ['8cltCOUpYTQ', 'Lugnt och kort i dag, mest på golvet'] };
     if (YOGA_OVERRIDE[key]) morning = { id:YOGA_OVERRIDE[key][0], why:YOGA_OVERRIDE[key][1] };
-    // Bonus: hot yin på SATS tisdag lunch (dagen efter måndagsgymmet). Frivilligt, morgonpasset gäller ändå.
-    if (dow === 1 && !g) lunch = { id:'yin-sats', why:'Bonus om du hinner, återhämtning dagen efter gym' };
     return { key:key, dow:dow, gym:g, morning:morning, lunch:lunch };
   };
 
@@ -247,7 +245,7 @@
   ];
   var MED_WEEK = [
     ['YRRjaa-Yji0','Lugn start på veckan'],
-    ['61wT0Twlhfs','Energi och självförtroende'],
+    ['61wT0Twlhfs','Energi och självförtroende, en du gillar'],
     ['_v2HX0ezk60','Visualisera dagen'],
     ['Gb9YxCC5WBw','Andning för energi'],
     ['qQ4vD5FdOKM','Din favorit, bra start på fredagen'],
@@ -516,7 +514,6 @@
           [['Gymdag','25 min Morning Flow, rörlighet som förbereder kroppen. Ingen yogastyrka samma dag.'],
            ['Dagen efter gym','20 min Stretch Routine. Efter överkropp Everyday Yoga, som är snällare mot axeln. På helgen 30 min Flexibility.'],
            ['Yogastyrka på morgonen','Pilates Yoga, 25 eller 30 min, på vardagar utan gym dagen före, samma dag eller dagen efter. Med gym måndag och fredag blir det onsdag de veckor du inte gymmar då. Yoga på lunchen är bonus, gymmet går före.'],
-           ['Hot yin på tisdagar','Bonuspass på SATS tisdag lunch, 60 min. Räknas som yoga med låg intensitet när du bockar av det, och påverkar inte morgonpasset.'],
            ['Övriga dagar','30 min allround på torsdag, ett dynamiskt flöde på lördag (även dagen efter fredagsgym) och höftflödet Yoga Pilates Flow varje söndag. Passen i varje roll byts varannan vecka.']
           ].map(function(r){ return h('div', { key:r[0], className: card + ' p-4' }, h('p', { className:'font-semibold text-gray-800 mb-1' }, r[0]), h('p', { className:'text-sm text-gray-500' }, r[1])); }))),
 
