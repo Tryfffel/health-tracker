@@ -130,7 +130,7 @@
     // Rotation: varannan vecka byts passet i varje roll, så det inte blir samma video hela tiden.
     var odd = isoWeek(d) % 2 === 1;
     var R = function(even, oddId){ return odd ? oddId : even; };
-    var STD = R('dqIZnyUtKXI','poZBpvLTHNw');
+    var STD = R('dqIZnyUtKXI','2eC7TlC2NLs');
     // Yogastyrka körs på morgonen (lunch är bonus, då går gymmet före). Minst 25 min:
     // Pilates och Power växlar mellan veckorna.
     if (strength) strength = R('e8TuZbVK3h8','NJU8dcCacRY'); // alltid pilates yoga, 25 eller 30 min
