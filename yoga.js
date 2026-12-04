@@ -243,15 +243,9 @@
     ['Lugn',['YRRjaa-Yji0','ux3H3Vd1eEo','FGO8IWiusJo']],
     ['Andning och vila',['Gb9YxCC5WBw','KHIbgSN2qAU']]
   ];
-  var MED_WEEK = [
-    ['YRRjaa-Yji0','Lugn start på veckan'],
-    ['61wT0Twlhfs','Energi och självförtroende, en du gillar'],
-    ['_v2HX0ezk60','Visualisera dagen'],
-    ['Gb9YxCC5WBw','Andning för energi'],
-    ['qQ4vD5FdOKM','Din favorit, bra start på fredagen'],
-    ['FfWVh5ieG3c','Starta helgen bra'],
-    ['-9KLB2HI9BI','Tacksamhet']
-  ];
+  // Samma meditation varje dag, som David vill ha det (Most Incredible Day).
+  var MED_DAILY = ['qQ4vD5FdOKM','Din dagliga meditation'];
+  var MED_WEEK = [MED_DAILY,MED_DAILY,MED_DAILY,MED_DAILY,MED_DAILY,MED_DAILY,MED_DAILY];
   // Enskilda dagar med ett bestämt pass (går före veckorotationen och stressregeln).
   var MED_OVERRIDE = {
     '2026-11-20': ['Gb9YxCC5WBw', 'Samma andning som i går, som du ville']
@@ -259,14 +253,6 @@
   var medPlan = function(d, oura, dayLogs){
     var key = ymd(d), dow = (d.getDay()+6)%7, done = dayLogs && dayLogs[key] && dayLogs[key].med;
     var w = MED_WEEK[dow], plan = { key:key, id:w[0], why:w[1] };
-    // Hög stress i går (minst 40 % över 30-dagarssnittet): djupvila i stället.
-    var o = (oura || []), y = ymd(addDays(d,-1));
-    var yRow = o.find(function(r){ return r && r.date === y; });
-    if (yRow && yRow.stress_high_min != null) {
-      var prev = o.filter(function(r){ return r && r.date < y && r.stress_high_min != null; }).sort(function(a,b){ return b.date.localeCompare(a.date); }).slice(0,30);
-      var base = prev.length >= 7 ? prev.reduce(function(a,r){ return a + r.stress_high_min; },0)/prev.length : null;
-      if (base && yRow.stress_high_min > base*1.4) plan = { key:key, id:'KHIbgSN2qAU', why:'Hög stress i går (' + yRow.stress_high_min + ' min mot snitt ' + Math.round(base) + '), djupvila i dag' };
-    }
     if (MED_OVERRIDE[key]) plan = { key:key, id:MED_OVERRIDE[key][0], why:MED_OVERRIDE[key][1] };
     if (done && MED[done] && done !== plan.id) plan = { key:key, id:done, why:'Körde i stället för ' + MED[plan.id].n };
     plan.done = !!(done && MED[done]);
@@ -534,7 +520,7 @@
       h('div', null,
         h('h3', { className:'text-lg font-bold text-gray-800 mb-1' }, 'Meditation'),
         (function(){ var n7 = 0; for (var i = 0; i < 7; i++) { var dd = ymd(addDays(t, -i)); if (props.dayLogs && props.dayLogs[dd] && props.dayLogs[dd].med) n7++; }
-          return h('p', { className:'text-sm text-gray-500 mb-3' }, n7 + ' av de senaste 7 dagarna. Lugn på måndag, morgonmeditationer från My Peace of Mindfulness tisdag, fredag och lördag, visualisering på onsdag, andning på torsdag och tacksamhet på söndag. Efter en dag med ovanligt hög stress blir det djupvila i stället.'); })(),
+          return h('p', { className:'text-sm text-gray-500 mb-3' }, n7 + ' av de senaste 7 dagarna. Samma meditation varje dag: Most Incredible Day. Vill du köra något annat en dag finns resten i biblioteket nedan.'); })(),
         h('div', { className: card + ' p-4 space-y-4' }, MED_LIB.map(function(g){
           return h('div', { key:g[0] },
             h('p', { className:'text-sm font-semibold text-gray-700 mb-1' }, g[0]),

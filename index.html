@@ -123,10 +123,10 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v4/12 kl 06:05";</script>
+  <script>window.APP_VERSION = "v4/12 kl 06:10";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111403"></script>
-  <script src="yoga.js?v=2026120205"></script>
+  <script src="yoga.js?v=2026120406"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -665,12 +665,7 @@ function WeightStepTracker() {
     if (ex.length) { ex.forEach(function(w){ deleteWorkout(w.id); }); showToast('Avbockat'); return; }
     var w = Yoga.makeYoga(d, vid);
     setWorkouts(function(prev){ return prev.concat(w).sort(sortByDate); });
-    // Meditationen görs direkt efter yogan: bocka av dagens meditation samtidigt, om inget redan är valt den dagen
-    var medAdded = false;
-    if (vid !== 'yin-sats' && !(dayLogs[d] && dayLogs[d].med !== undefined)) {
-      try { var mp = Yoga.medPlan(new Date(d + 'T12:00:00'), ouraData, dayLogs); if (mp && mp.id) { setDayTag(d, 'med', mp.id); medAdded = true; } } catch (e) {}
-    }
-    showToast('🧘 Loggat: ' + w.comment + ', ' + w.duration + ' min' + (medAdded ? ' och dagens meditation' : ''));
+    showToast('🧘 Loggat: ' + w.comment + ', ' + w.duration + ' min');
   };
   const yogaToggleGym = function(d, t) {
     var ex = workouts.filter(function(w){ return w.date === d && w.type === 'Styrketräning'; });
