@@ -211,3 +211,5 @@ Datanörd — vill ha statistiskt hederliga analyser (effektstorlekar, konfidens
 - Nattregel (`nightOf`): sömn eller dagsform minst 8 poäng under 30-dagarssnittet ger ett lugnare pass, om dagens Oura-rad finns. Oura synkas ofta först efter morgonyogan, så knapparna är huvudvägen.
 - `insights(oura, workouts, dayLogs)`: kontinuitet (veckomål 160 min), balans senaste 14 dagarna, passtyp mot nästa natt, meditation med och utan. Under fem observationer visas inga siffror, under 14 märks de som preliminära.
 - Meditation: samma pass varje dag (qQ4vD5FdOKM), stressregeln borttagen.
+- Progression (`level`, `LEVELS`): nivå 2 från yogavecka 8, nivå 3 från vecka 12. Kräver minst 10 yogadagar av de 14 före veckans måndag, annars hålls nivån kvar. Styr styrkepasset, torsdagens flöde, söndagen och måndagens gymdagspass i `plan`.
+- Veckogenomgång (`weekReview`): senast avslutade veckan, på söndagar den innevarande. Gjort, Oura mot fyra veckor före och en regelstyrd justering för nästa vecka.

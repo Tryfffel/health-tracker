@@ -60,7 +60,7 @@
     ['Kväll',['8cltCOUpYTQ','YKtDkKUHtPU']],
     ['Studio',['yin-sats']],
     ['Korta, för gymdagar och stressiga morgnar',['Vr3h5X9kmUo','8URMcK7_PjY','UxU8OCsNbYY']],
-    ['Senare, från yogavecka 12 (vecka 3 2027)',['PZB7EkWkj_M','7SU59GxGqbo','B1U-Z1b-EOg']]
+    ['Längre flöden, i schemat från nivå 3',['PZB7EkWkj_M','7SU59GxGqbo','B1U-Z1b-EOg']]
   ];
   var GYM = { ben:'Ben', over:'Överkropp', hel:'Helkropp' };
   // Startade med yoga vecka 45 2026 (måndag 2/11).
@@ -154,6 +154,30 @@
     if (row.dagsform_score != null && bd != null && row.dagsform_score <= bd - NIGHT_DROP) return 'Dagsform ' + row.dagsform_score + ' mot snitt ' + Math.round(bd);
     return null;
   };
+  // ── Progression ──
+  // Planen trappas upp med yogaveckorna så att kroppen inte bara underhålls:
+  //   Nivå 1 (vecka 1 till 7): grundschemat.
+  //   Nivå 2 (från vecka 8): Power Yoga varvas in på styrkedagen, och torsdagen blir ett 35 min vinyasaflöde de veckor du inte gymmat dagen före.
+  //   Nivå 3 (från vecka 12): torsdagen roterar mellan de längre flödena, Strong Yoga varje söndag och 30 min flöde på måndagens gymdag.
+  // Steget tas bara om vanan håller: minst 10 yogadagar av de senaste 14 före veckans måndag.
+  var LEVELS = [[1,1],[8,2],[12,3]];
+  var LEVEL_TXT = {
+    1: 'Grundschemat. Bygg vanan och rörligheten.',
+    2: 'Power Yoga varvas in på styrkedagen och torsdagen blir 35 min vinyasa de veckor du inte gymmat dagen före.',
+    3: 'Torsdagen roterar mellan de längre flödena, Strong Yoga varje söndag och 30 min flöde på måndagens gymdag.'
+  };
+  var yogaWeek = function(d){ return Math.round((monday(d) - parse(YOGA_START)) / (7*864e5)) + 1; };
+  var level = function(d, workouts){
+    var wk = yogaWeek(d), want = 1;
+    LEVELS.forEach(function(l){ if (wk >= l[0]) want = l[1]; });
+    if (want === 1) return { lvl:1, want:1, wk:wk, held:false, days:null };
+    var mon = monday(d), yest = addDays(todayD(),-1), ref = addDays(mon,-1);
+    if (ref > yest) ref = yest;
+    var days = {}; yogaOf(workouts).forEach(function(w){ days[w.date] = 1; });
+    var n = 0; for (var i = 0; i < 14; i++) if (days[ymd(addDays(ref,-i))]) n++;
+    var ok = n >= 10;
+    return { lvl: ok ? want : want - 1, want:want, wk:wk, held:!ok, days:n };
+  };
   var plan = function(d, gymPlan, workouts, ctx){
     var gt = function(k){ return gymType(k, gymPlan, workouts); };
     var gOn = function(k){ return !!gt(k); };
@@ -166,20 +190,25 @@
     var STD = R('dqIZnyUtKXI','2eC7TlC2NLs');
     // Yogastyrka körs på morgonen (lunch är bonus, då går gymmet före). Minst 25 min:
     // Pilates och Power växlar mellan veckorna.
-    if (strength) strength = R('e8TuZbVK3h8','NJU8dcCacRY'); // alltid pilates yoga, 25 eller 30 min
+    var lv = level(d, workouts).lvl, turn = Math.floor(isoWeek(d) / 2);
+    if (strength) strength = lv >= 3 ? ['e8TuZbVK3h8','iYS1P-ZjNsA','NJU8dcCacRY'][turn % 3]
+      : lv === 2 ? ['e8TuZbVK3h8','iYS1P-ZjNsA'][turn % 2]
+      : R('e8TuZbVK3h8','NJU8dcCacRY'); // nivå 1: alltid pilates yoga, 25 eller 30 min
     var weekend = dow >= 5;
     var morning, lunch = null;
     // Gymdag: vanligt morgonflöde (20 till 25 min rörlighet tröttar inte ut inför gymmet).
     // Minst 20 min varje dag, helst 25: gymdagar och lunchstyrkedagar får 25 min Morning Flow.
-    if (g) morning = { id:'dqIZnyUtKXI', why:'Rörlighet inför gymmet' };
+    if (g) morning = lv >= 3 && dow === 0 ? { id:'5TzqqPJFHeQ', why:'30 min flöde inför gymmet (nivå 3)' } : { id:'dqIZnyUtKXI', why:'Rörlighet inför gymmet' };
     // Helg: högst 20 min, då är tiden knappare. Lördag ett mjukt flöde (dagen efter fredagsgymmet),
     // söndag växlar mellan stretch och Strong Yoga så att styrkan inte försvinner ur veckan.
     else if (dow === 5) morning = { id:R('poZBpvLTHNw','98rmMgBwJXE'), why: prev ? '20 min mjukt flöde dagen efter gym' : 'Helgpass, 20 min' };
-    else if (dow === 6) morning = { id:R('TDo4HU60IXY','EpRxH1v-nqc'), why: odd ? 'Helgpass, 20 min yogastyrka' : 'Helgpass, 20 min stretch för hela kroppen' };
+    else if (dow === 6) morning = lv >= 3 ? { id:'EpRxH1v-nqc', why:'Helgpass, 20 min yogastyrka (nivå 3)' } : { id:R('TDo4HU60IXY','EpRxH1v-nqc'), why: odd ? 'Helgpass, 20 min yogastyrka' : 'Helgpass, 20 min stretch för hela kroppen' };
     else if (prev) morning = prev === 'over' ? { id:R('HIuJA4xS4WM','baqAriam3l8'), why:'Höfter och ben, axeln får vila efter överkroppspasset' }
       : { id: dow === 3 ? 'HIuJA4xS4WM' : R('2eC7TlC2NLs','RvCntPg7oPE'), why: dow === 3 ? 'Höftflödet, rörlighet dagen efter gym' : 'Återhämtning dagen efter gym, 30 min stretch' };
     else if (strength) morning = { id:strength, why:'Yogastyrka, ingen gym nära så kroppen är utvilad' };
-    else if (dow === 3) morning = { id:'HIuJA4xS4WM', why:'Torsdagens höftflöde' };
+    else if (dow === 3) morning = lv >= 3 ? { id:['B1U-Z1b-EOg','0fPk-UzQWOs','7SU59GxGqbo'][turn % 3], why:'Veckans längre flöde (nivå 3)' }
+      : lv === 2 ? { id:'0fPk-UzQWOs', why:'Vinyasa, veckans tuffare flöde (nivå 2)' }
+      : { id:'HIuJA4xS4WM', why:'Torsdagens höftflöde' };
     else morning = { id:STD, why:'Standardpasset' };
     if (!g && gOn(ymd(addDays(d,1))) && !lunch && dow < 5 && morning.id === STD) morning.why = 'Standardpasset, gym i morgon';
     // Enskilda dagar med ett bestämt morgonpass (t.ex. kort pass en hängig dag).
@@ -317,6 +346,43 @@
       med = { withN:A.stress.length, withoutN:B.stress.length, withStress:mean(A.stress), withoutStress:mean(B.stress), withSleep:mean(A.sleep), withoutSleep:mean(B.sleep) };
     }
     return { total:total, done:done, longest:longest, missed:missed, shortest:avgs[0] || null, wd:wd, g14:g14, notes:notes, types:typeRows, med:med };
+  };
+
+  // ── Veckogenomgång: senast avslutade veckan (på söndagar den innevarande) ──
+  var weekReview = function(oura, workouts, dayLogs, gymPlan){
+    var t = todayD(), sunday = (t.getDay() === 0);
+    var mon = sunday ? monday(t) : addDays(monday(t), -7);
+    if (ymd(addDays(mon,6)) < YOGA_START) return null;
+    var ylog = yogaOf(workouts), dl = dayLogs || {};
+    var wkOf = function(m){
+      var keys = [0,1,2,3,4,5,6].map(function(i){ return ymd(addDays(m,i)); });
+      var ws = ylog.filter(function(w){ return keys.indexOf(w.date) >= 0; });
+      var days = {}; ws.forEach(function(w){ days[w.date] = 1; });
+      return { keys:keys, passes:ws.length, min:ws.reduce(function(a,w){ return a + (w.duration||0); },0), days:Object.keys(days).length,
+        missed:keys.filter(function(k){ return !days[k] && k <= ymd(t); }),
+        styrka:ws.filter(function(w){ return groupOf(w.yoga) === 'styrka'; }).length,
+        gym:keys.filter(function(k){ return gymDone(k, workouts); }).length,
+        med:keys.filter(function(k){ return dl[k] && dl[k].med; }).length };
+    };
+    var W = wkOf(mon), Pv = wkOf(addDays(mon,-7));
+    var o = (oura || []).filter(function(r){ return r && r.date; });
+    var avg = function(from, to, k){ var v = o.filter(function(r){ return r.date >= from && r.date <= to; }).map(function(r){ return r[k]; }).filter(function(x){ return x != null && !isNaN(x); }); return v.length >= 3 ? v.reduce(function(a,b){ return a+b; },0)/v.length : null; };
+    var a0 = ymd(mon), a1 = ymd(addDays(mon,6)), b0 = ymd(addDays(mon,-28)), b1 = ymd(addDays(mon,-1));
+    var met = METRICS.map(function(m){ var now = avg(a0,a1,m.k), base = avg(b0,b1,m.k); return { m:m, now:now, base:base, d: now != null && base != null ? now - base : null }; });
+    var get = function(k){ return met.find(function(x){ return x.m.k === k; }); };
+    var st = get('stress_high_min'), sl = get('sleep_score'), hv = get('hrv_avg');
+    var heavy = st.d != null && st.base && st.d > st.base * 0.2 && sl.d != null && sl.d < -2;
+    var nextMon = addDays(mon,7), lvNow = level(mon, workouts), lvNext = level(nextMon, workouts);
+    var tip;
+    if (W.missed.length >= 2) tip = 'Du missade ' + W.missed.length + ' dagar (' + W.missed.map(function(k){ return DN[(parse(k).getDay()+6)%7].toLowerCase(); }).join(', ') + '). Tryck Kortare de dagarna i stället för att hoppa över, tio minuter håller vanan vid liv.';
+    else if (heavy) tip = 'Tung vecka i Oura: mer stress och sämre sömn än ditt snitt. Välj Lugnare en eller två vardagar nästa vecka och låt helgpassen vara korta.';
+    else if (!W.styrka) tip = 'Ingen yogastyrka i veckan. Välj Tuffare en dag nästa vecka, helst en dag utan gym.';
+    else if (W.min < WEEK_GOAL * 0.85) tip = W.min + ' min mot målet ' + WEEK_GOAL + '. Kör planens pass utan att korta dem nästa vecka, så når du målet.';
+    else if (lvNext.held) tip = 'Du är redo för nivå ' + lvNext.want + ' i kalendern men vanan avgör: ' + lvNext.days + ' yogadagar av de senaste 14, det krävs 10. Håll sviten så trappas planen upp.';
+    else if (lvNext.lvl > lvNow.lvl) tip = 'Nästa vecka börjar nivå ' + lvNext.lvl + '. ' + LEVEL_TXT[lvNext.lvl];
+    else if (hv.d != null && hv.d > 0.5) tip = 'Bra vecka, och HRV ligger över ditt snitt. Behåll upplägget och prova Tuffare en dag om kroppen känns pigg.';
+    else tip = 'Stabil vecka. Behåll upplägget.';
+    return { mon:mon, sunday:sunday, W:W, P:Pv, met:met, tip:tip, lvl:lvNow };
   };
 
   // ── Meditation efter yogan (10–15 min) ──
@@ -496,11 +562,16 @@
       h('div', null,
         h('h2', { className:'text-2xl font-bold text-gray-800' }, '🧘 Yoga'),
         (function(){
-          var wkNo = Math.floor((monday(t) - parse(YOGA_START)) / (7*864e5)) + 1;
+          var wkNo = yogaWeek(t);
           if (wkNo < 1) return null;
           var next = MILESTONES.find(function(m){ return m[0] >= wkNo; });
-          return h('p', { className:'text-sm font-semibold text-indigo-700 mt-1' }, 'Yogavecka ' + wkNo + ' · startade vecka 45',
-            next ? h('span', { className:'block font-normal text-gray-500' }, next[1]) : null);
+          var L = level(t, wk), nxt = LEVELS.find(function(l){ return l[1] === L.lvl + 1; });
+          var nxtMon = nxt ? addDays(parse(YOGA_START), (nxt[0]-1)*7) : null;
+          return h('p', { className:'text-sm font-semibold text-indigo-700 mt-1' }, 'Yogavecka ' + wkNo + ' · startade vecka 45 · nivå ' + L.lvl + ' av 3',
+            next ? h('span', { className:'block font-normal text-gray-500' }, next[1]) : null,
+            nxt ? h('span', { className:'block font-normal text-gray-500' }, L.held
+              ? 'Nivå ' + nxt[1] + ' väntar tills vanan håller: ' + L.days + ' yogadagar av de senaste 14, det krävs 10.'
+              : 'Nivå ' + nxt[1] + ' börjar yogavecka ' + nxt[0] + ' (' + dm(nxtMon) + '): ' + LEVEL_TXT[nxt[1]]) : null);
         })(),
         h('p', { className:'text-sm text-gray-500 mt-1' }, 'Lägg in gympassen i kalendern så planeras yogan om runt dem. Avbockade pass sparas som träningspass och syns i Träning och statistiken.')),
 
@@ -543,6 +614,31 @@
           h('button', { type:'button', onClick:function(){ setOffset(offset+1); }, 'aria-label':'Nästa vecka', className:'px-4 py-1.5 rounded-full bg-white shadow-md font-bold' }, '›')),
         h('ul', { className:'flex flex-col gap-2' }, calDays),
         h('p', { className:'text-xs text-gray-500 mt-2' }, 'Gym ligger inlagt måndag och fredag, plus onsdag varannan vecka. Tryck på gymknappen för att byta typ (ben, överkropp, helkropp) eller ta bort det en enskild dag, och + Gym för att lägga till. Loggar du styrketräning under Träning räknas den också som gym.')),
+
+      // veckogenomgång
+      (function(){
+        var R = weekReview(props.ouraData, wk, props.dayLogs, gp);
+        if (!R) return null;
+        var W = R.W, dMin = W.min - R.P.min;
+        var f = function(x, m){ return x == null ? '–' : x.toFixed(m.d).replace('.', ',') + m.u; };
+        return h('div', { className: card + ' p-4' },
+          h('div', { className:'flex items-baseline justify-between gap-2 flex-wrap' },
+            h('h3', { className:'text-lg font-bold text-gray-800' }, 'Veckogenomgång'),
+            h('p', { className:'text-xs text-gray-400' }, 'Vecka ' + isoWeek(R.mon) + (R.sunday ? ' · hittills' : '') + ' · ' + dm(R.mon) + ' till ' + dm(addDays(R.mon,6)))),
+          h('p', { className:'text-xs font-bold uppercase tracking-wider text-gray-400 mt-3 mb-1' }, 'Gjort'),
+          h('p', { className:'text-sm text-gray-700' }, W.days + ' av 7 dagar med yoga, ' + W.min + ' min (mål ' + WEEK_GOAL + ')' + (R.P.passes ? ', ' + (dMin >= 0 ? '+' : '') + dMin + ' min mot veckan före' : '') + '. Gym ' + W.gym + ', meditation ' + W.med + ' av 7, yogastyrka ' + W.styrka + '.'),
+          h('p', { className:'text-xs font-bold uppercase tracking-wider text-gray-400 mt-3 mb-1' }, 'Oura mot dina fyra veckor före'),
+          h('div', { className:'grid grid-cols-2 sm:grid-cols-4 gap-2' }, R.met.map(function(x){
+            var small = x.d == null || Math.abs(x.d) < (x.m.k === 'stress_high_min' ? 10 : x.m.k === 'sleep_score' ? 1 : 0.5);
+            var good = x.d != null && (x.m.up ? x.d > 0 : x.d < 0);
+            return h('div', { key:x.m.k, className:'rounded-lg bg-gray-50 px-3 py-2 min-w-0' },
+              h('p', { className:'text-xs text-gray-500' }, x.m.l),
+              h('p', { className:'text-base font-bold text-gray-800' }, f(x.now, x.m)),
+              h('p', { className:'text-xs font-semibold ' + (small ? 'text-gray-400' : good ? 'text-emerald-600' : 'text-red-600') }, x.d == null ? 'för lite data' : (x.d > 0 ? '+' : '') + x.d.toFixed(x.m.d).replace('.', ',') + x.m.u));
+          })),
+          h('p', { className:'text-xs font-bold uppercase tracking-wider text-gray-400 mt-3 mb-1' }, 'Justering nästa vecka'),
+          h('p', { className:'text-sm rounded-lg px-3 py-2 bg-indigo-50 text-indigo-900' }, R.tip));
+      })(),
 
       // insikter
       (function(){
@@ -666,8 +762,9 @@
            ['Dagen efter gym','30 min stretch, och höftflödet Yoga Pilates Flow på torsdagar. Efter överkropp höfter och ben, så att axeln får vila.'],
            ['Yogastyrka','Pilates Yoga på onsdag de veckor du inte gymmar då, och Strong Yoga varannan söndag.'],
            ['Helg','Högst 20 min. Lördag ett mjukt flöde, söndag stretch eller Strong Yoga varannan vecka.'],
-           ['Efter en dålig natt','Ligger sömnen eller dagsformen i Oura minst 8 poäng under ditt 30-dagarssnitt föreslås ett lugnare pass. Kräver att nattens data hunnit synkas, annars använder du knappen Lugnare.'],
-           ['Byt pass själv','Lugnare, Kortare och Tuffare under dagens pass byter direkt. Tryck på samma knapp igen för att gå tillbaka.']
+           ['Efter en dålig natt','Ligger sömnen eller dagsformen i Oura minst 8 poäng under ditt 30-dagarssnitt föreslås ett lugnare pass. Kräver att nattens data hunnit synkas, annars använder du knappen Lugnare.'],,
+           ['Byt pass själv','Lugnare, Kortare och Tuffare under dagens pass byter direkt. Tryck på samma knapp igen för att gå tillbaka.'],
+           ['Progression','Nivå 2 från yogavecka 8: Power Yoga varvas in på styrkedagen och torsdagen blir 35 min vinyasa de veckor du inte gymmat dagen före. Nivå 3 från vecka 12: längre flöden på torsdagar, Strong Yoga varje söndag och 30 min flöde på måndagens gymdag. Steget tas bara om du kört yoga minst 10 av de senaste 14 dagarna.']
           ].map(function(r){ return h('div', { key:r[0], className: card + ' p-4' }, h('p', { className:'font-semibold text-gray-800 mb-1' }, r[0]), h('p', { className:'text-sm text-gray-500' }, r[1])); }))),
 
       // bibliotek
@@ -714,5 +811,5 @@
     );
   }
 
-  window.Yoga = { View: View, Today: Today, plan: plan, insights: insights, medPlan: medPlan, MED: MED, P: P, GYM: GYM, makeYoga: makeYoga, fromYogaveckan: fromYogaveckan, ymd: ymd };
+  window.Yoga = { View: View, Today: Today, plan: plan, insights: insights, weekReview: weekReview, level: level, medPlan: medPlan, MED: MED, P: P, GYM: GYM, makeYoga: makeYoga, fromYogaveckan: fromYogaveckan, ymd: ymd };
 })();
