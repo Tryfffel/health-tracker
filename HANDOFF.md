@@ -203,3 +203,11 @@ Målvikt, tempo, längd, årsmål, injektionsdag, stegmål ×2, sömnbehov, lati
 ## Användarens preferenser
 
 Datanörd — vill ha statistiskt hederliga analyser (effektstorlekar, konfidens, brus vs signal), inga förenklade "wellness"-floskler. Bygg → testa lokalt → node --check → deploya → verifiera live. En sak i taget, deploya aldrig halvfärdigt. Svenska i all UI-text.
+
+## Yoga 2026-12-05: helgtak, byten, nattregel och insikter
+
+- Helg (lör, sön) har högst 20 min. Lördag Feel Good Yoga eller Everyday Yoga, söndag Yoga Full Body Stretch (jämna veckor) eller Strong Yoga (udda). Höftflödet (HIuJA4xS4WM) ligger nu på torsdagar. Vardagar minst 25 min.
+- `plan(d, gymPlan, workouts, ctx)` tar `ctx = { oura, dayLogs }`. Eget byte sparas i `dayLogs[datum].yswap`: `lugn`, `kort`, `tuff`, `plan` (planens pass trots dålig natt) eller `''`. `variant()` väljer passet.
+- Nattregel (`nightOf`): sömn eller dagsform minst 8 poäng under 30-dagarssnittet ger ett lugnare pass, om dagens Oura-rad finns. Oura synkas ofta först efter morgonyogan, så knapparna är huvudvägen.
+- `insights(oura, workouts, dayLogs)`: kontinuitet (veckomål 160 min), balans senaste 14 dagarna, passtyp mot nästa natt, meditation med och utan. Under fem observationer visas inga siffror, under 14 märks de som preliminära.
+- Meditation: samma pass varje dag (qQ4vD5FdOKM), stressregeln borttagen.
