@@ -155,7 +155,7 @@
     else morning = { id:STD, why:'Standardpasset' };
     if (!g && gOn(ymd(addDays(d,1))) && !lunch && dow < 5 && morning.id === STD) morning.why = 'Standardpasset, gym i morgon';
     // Enskilda dagar med ett bestämt morgonpass (t.ex. kort pass en hängig dag).
-    var YOGA_OVERRIDE = { '2026-11-28': ['UxU8OCsNbYY', 'Kort och lugnt i dag, du är hängig'], '2026-11-29': ['8cltCOUpYTQ', 'Lugnt och kort i dag, mest på golvet'], '2026-12-02': ['RvCntPg7oPE', 'Lugn stretch i dag efter en dålig natt'] };
+    var YOGA_OVERRIDE = { '2026-11-28': ['UxU8OCsNbYY', 'Kort och lugnt i dag, du är hängig'], '2026-11-29': ['8cltCOUpYTQ', 'Lugnt och kort i dag, mest på golvet'], '2026-12-02': ['RvCntPg7oPE', 'Lugn stretch i dag efter en dålig natt'], '2026-12-05': ['poZBpvLTHNw', 'Kortare pass i dag, 20 min'] };
     if (YOGA_OVERRIDE[key]) morning = { id:YOGA_OVERRIDE[key][0], why:YOGA_OVERRIDE[key][1] };
     return { key:key, dow:dow, gym:g, morning:morning, lunch:lunch };
   };
