@@ -640,7 +640,7 @@
             h('p', { className:'text-xs text-gray-500' }, dm(mon) + ' till ' + dm(addDays(mon,6))),
             offset !== 0 ? h('button', { type:'button', onClick:function(){ setOffset(0); }, className:'text-xs text-indigo-600 font-semibold mt-0.5' }, 'Till denna vecka') : null),
           h('button', { type:'button', onClick:function(){ setOffset(offset+1); }, 'aria-label':'Nästa vecka', className:'px-4 py-1.5 rounded-full bg-white shadow-md font-bold' }, '›')),
-        h('ul', { className:'grid gap-2 md:grid-cols-2 xl:grid-cols-4' }, calDays),
+        h('ul', { className:'flex flex-col gap-2' }, calDays),
         h('p', { className:'text-xs text-gray-500 mt-2' }, 'Gym ligger inlagt måndag och fredag, plus onsdag varannan vecka. Tryck på gymknappen för att byta typ (ben, överkropp, helkropp) eller ta bort det en enskild dag, och + Gym för att lägga till. Loggar du styrketräning under Träning räknas den också som gym.')),
 
       // veckogenomgång

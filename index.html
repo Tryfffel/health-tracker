@@ -123,10 +123,10 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v6/12 kl 07:55";</script>
+  <script>window.APP_VERSION = "v6/12 kl 08:05";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
-  <script src="yoga.js?v=2026120609"></script>
+  <script src="yoga.js?v=2026120610"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -1755,6 +1755,8 @@ function WeightStepTracker() {
     ); };
     var MKEYS = [['midja','Midja','#F0625A'],['brost','Bröst','#2A72DE'],['lar','Lår','#34AE77'],['arm','Arm','#FBBF24'],['vad','Vad','#69655E'],['hals','Hals','#B06AB3']];
     return h('div', null,
+      // ── Mått: det viktigaste, alltid överst ──
+      (mattKort() || null),
       // ── Läget just nu ──
       (function(){
         var nf = function(v){ return v == null ? '–' : String(v).replace('.', ','); };
@@ -1848,7 +1850,7 @@ function WeightStepTracker() {
       })() : null,
       // ── Trender: en graf, välj vad den visar ──
       (function(){
-        var FLIKAR = [['vikt', 'Vikt'], ['hrv', 'HRV'], ['rhr', 'Vilopuls'], ['matt', 'Mått och fett'], ['humor', 'Humör']];
+        var FLIKAR = [['vikt', 'Vikt'], ['hrv', 'HRV'], ['rhr', 'Vilopuls'], ['humor', 'Humör']];
         var val = FLIKAR.some(function(f){ return f[0] === trendVal; }) ? trendVal : 'vikt';
         var knappar = h('div', { className: 'flex flex-wrap gap-2 mb-3' }, FLIKAR.map(function(f){
           var on = f[0] === val;
