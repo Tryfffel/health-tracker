@@ -123,9 +123,9 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v6/12 kl 07:45";</script>
+  <script>window.APP_VERSION = "v6/12 kl 07:50";</script>
   <script src="charts.js"></script>
-  <script src="analytics.js?v=2026111403"></script>
+  <script src="analytics.js?v=2026111404"></script>
   <script src="yoga.js?v=2026120608"></script>
 </head>
 <body>
@@ -1659,7 +1659,7 @@ function WeightStepTracker() {
                   h('span', { className: 'text-xs ' + (dold ? 'text-gray-400' : 'text-gray-600') }, x.name),
                   (x.start != null && x.start !== x.v) ? h('span', { className: 'text-xs ' + (dold ? 'text-gray-300' : 'text-gray-400') }, x.start + ' →') : null,
                   h('span', { className: 'text-sm font-black ' + (dold ? 'text-gray-400' : 'text-gray-800') }, x.v + ' cm'),
-                  x.delta != null && x.delta !== 0 ? h('span', { className: 'text-xs font-bold ' + (dold ? 'text-gray-300' : x.delta < 0 ? 'text-emerald-600' : 'text-amber-600') }, (x.delta > 0 ? '+' : '') + String(x.delta).replace('.', ',')) : null
+                  x.delta != null && x.delta !== 0 ? h('span', { className: 'text-xs font-bold ' + (dold ? 'text-gray-300' : ((malAktiv[x.key] != null && x.start != null && malAktiv[x.key] >= x.start) ? x.delta > 0 : x.delta < 0) ? 'text-emerald-600' : 'text-amber-600') }, (x.delta > 0 ? '+' : '') + String(x.delta).replace('.', ',')) : null
                 );
               })
             ),

@@ -1210,7 +1210,7 @@
   // brusigt när en enskild söndagsmätning råkar bli snedmätt. Vi projicerar bara
   // framåt när takten faktiskt pekar mot målet; annars säger vi det rent ut
   // istället för att låtsas att ett måldatum finns.
-  A.MATT_MAL = { midja: 79, brost: 95, lar: 54, arm: 30, vad: 37.5 };
+  A.MATT_MAL = { midja: 79, brost: 95, lar: 54, arm: 33, vad: 37.5 }; // arm ska bli större, inte mindre
   A.MATT_HORISONT_V = 26;   // projicerar max ett halvår framåt — bortom det är takten ren fantasi
   A.getMattMal = function(dayLogs, mkeys, mal, horisontVeckor) {
     mal = mal || A.MATT_MAL;
