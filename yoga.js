@@ -668,58 +668,90 @@
           h('p', { className:'text-sm rounded-lg px-3 py-2 bg-indigo-50 text-indigo-900' }, R.tip));
       })(),
 
-      // insikter
+      // insikter: slutsatser först, siffror i fyra rutor, detaljer bakom en knapp
       (function(){
         var I = insights(props.ouraData, wk, props.dayLogs);
         if (!I.total) return null;
         var f1 = function(x, dec){ return x == null ? '–' : x.toFixed(dec || 0).replace('.', ','); };
-        var pct = Math.min(100, Math.round(wMin / WEEK_GOAL * 100));
-        var sub = function(txt){ return h('p', { className:'text-xs font-bold uppercase tracking-wider text-gray-400 mt-4 mb-1' }, txt); };
+        var pct = Math.min(100, Math.round(wMin / WEEK_GOAL * 100)), share = Math.round(I.done / I.total * 100);
         var g14tot = I.g14.flow + I.g14.stretch + I.g14.styrka;
-        var tone = { warn:'bg-amber-50 text-amber-800', info:'bg-sky-50 text-sky-800', ok:'bg-emerald-50 text-emerald-800' };
-        var typed = I.types.filter(function(r){ return r.n >= 5; });
-        var M = I.med;
+        var typed = I.types.filter(function(r){ return r.n >= 5 && r.sleep != null; });
+        var best = typed.slice().sort(function(a,b){ return b.sleep - a.sleep; }), M = I.med, E = I.eve;
+        var medOk = M && M.withN >= 5 && M.withoutN >= 5, eveOk = E && E.withN >= 5 && E.withoutN >= 5;
+        // Slutsatserna, i klartext. good = grön, warn = gul, info = grå.
+        var top = [];
+        top.push(share >= 90 ? ['good','Vanan sitter: yoga ' + I.done + ' av ' + I.total + ' dagar, ' + streak + ' dagar i rad just nu.']
+          : share >= 70 ? ['info','Yoga ' + I.done + ' av ' + I.total + ' dagar. ' + (I.missed.length ? DN[I.missed[0].i] + ' är dagen du oftast missar.' : '')]
+          : ['warn','Yoga ' + I.done + ' av ' + I.total + ' dagar. Kör hellre Kortare än att hoppa över.']);
+        I.notes.forEach(function(n){ top.push([n[0] === 'ok' ? 'good' : n[0], n[1]]); });
+        if (best.length >= 2) {
+          var d = best[0].sleep - best[best.length-1].sleep;
+          top.push(d >= 2 ? ['info','Du sover bäst natten efter ' + best[0].l.toLowerCase() + ': ' + f1(best[0].sleep) + ' mot ' + f1(best[best.length-1].sleep) + ' efter ' + best[best.length-1].l.toLowerCase() + '.' + (Math.min(best[0].n, best[best.length-1].n) < 14 ? ' Preliminärt.' : '')]
+            : ['info','Ingen tydlig skillnad i sömn mellan passtyperna än.']);
+        }
+        if (eveOk) { var de = E.w.sleep - E.wo.sleep; top.push([de >= 2 ? 'good' : 'info', de >= 2 ? 'Kvällsyogan verkar hjälpa: sömn ' + f1(E.w.sleep) + ' mot ' + f1(E.wo.sleep) + ' utan.' : de <= -2 ? 'Kvällsyogan syns inte i sömnen än: ' + f1(E.w.sleep) + ' mot ' + f1(E.wo.sleep) + ' utan.' : 'Kvällsyogan gör ingen mätbar skillnad för sömnen än.']); }
+        if (medOk) { var dm2 = M.withStress - M.withoutStress; if (Math.abs(dm2) >= 15) top.push([dm2 < 0 ? 'good' : 'info', 'Dagar med meditation har ' + f1(Math.abs(dm2)) + ' min ' + (dm2 < 0 ? 'mindre' : 'mer') + ' hög stress än dagar utan.']); }
+        var dot = { good:'bg-emerald-500', warn:'bg-amber-500', info:'bg-gray-300' };
+        var tile = function(lbl, big, small, extra){ return h('div', { className:'rounded-xl bg-gray-50 p-3 min-w-0' },
+          h('p', { className:'text-[11px] font-bold uppercase tracking-wider text-gray-400' }, lbl),
+          h('p', { className:'text-2xl font-black text-gray-800 leading-tight mt-0.5' }, big),
+          h('p', { className:'text-xs text-gray-500' }, small), extra || null); };
+        var bar = function(p100, cls){ return h('div', { className:'h-1.5 rounded-full bg-gray-200 overflow-hidden mt-2' }, h('div', { className:'h-full rounded-full ' + cls, style:{ width: Math.max(0, Math.min(100, p100)) + '%' } })); };
+        var legend = function(cls, txt){ return h('span', { className:'inline-flex items-center gap-1 mr-3 whitespace-nowrap' }, h('span', { className:'w-2 h-2 rounded-full ' + cls }), txt); };
+        // Sömn per passtyp som staplar. Skalan börjar på 60 så att skillnaderna syns.
+        var sMin = 60, sMax = Math.max.apply(null, [90].concat(typed.map(function(r){ return r.sleep; })));
+        var sub = function(txt){ return h('p', { className:'text-xs font-bold uppercase tracking-wider text-gray-400 mt-4 mb-1' }, txt); };
         return h('div', { className: card + ' p-4' },
-          h('h3', { className:'text-lg font-bold text-gray-800' }, 'Insikter'),
-          sub('Kontinuitet'),
-          h('p', { className:'text-sm text-gray-700' }, I.done + ' av ' + I.total + ' dagar sedan start (' + Math.round(I.done / I.total * 100) + ' %). Längsta svit ' + I.longest + ' dagar, nu ' + streak + '.'),
-          h('div', { className:'mt-2' },
-            h('div', { className:'flex justify-between text-xs text-gray-500 mb-1' }, h('span', null, 'Veckan: ' + wMin + ' av ' + WEEK_GOAL + ' min'), h('span', null, pct + ' %')),
-            h('div', { className:'h-2 rounded-full bg-gray-100 overflow-hidden' }, h('div', { className:'h-full rounded-full ' + (pct >= 100 ? 'bg-emerald-500' : 'bg-indigo-500'), style:{ width: pct + '%' } }))),
-          h('p', { className:'text-sm text-gray-500 mt-2' },
-            I.missed.length ? 'Oftast missad dag: ' + DN[I.missed[0].i].toLowerCase() + ' (' + I.missed[0].miss + ' av ' + I.missed[0].n + '). ' : 'Ingen veckodag missad hittills. ',
-            I.shortest ? 'Kortast pass i snitt på ' + DN[I.shortest.i].toLowerCase() + 'ar, ' + f1(I.shortest.avg) + ' min.' : ''),
+          h('h3', { className:'text-lg font-bold text-gray-800 mb-2' }, 'Insikter'),
+          h('ul', { className:'space-y-1.5 mb-4' }, top.slice(0,5).map(function(x, i){
+            return h('li', { key:i, className:'flex items-start gap-2.5 text-sm text-gray-800' },
+              h('span', { className:'w-2.5 h-2.5 rounded-full shrink-0 mt-1.5 ' + dot[x[0]] }), h('span', null, x[1])); })),
+          h('div', { className:'grid grid-cols-2 sm:grid-cols-4 gap-2' },
+            tile('Dagar med yoga', share + ' %', I.done + ' av ' + I.total + ' sedan start'),
+            tile('Svit', streak + ' d', 'längsta ' + I.longest + ' dagar'),
+            tile('Veckan', wMin + ' min', 'mål ' + WEEK_GOAL + ' min', bar(pct, pct >= 100 ? 'bg-emerald-500' : 'bg-indigo-500')),
+            tile('Yogastyrka', I.g14.styrka + ' min', 'senaste 14 dagarna')),
           sub('Balans, senaste 14 dagarna'),
-          g14tot ? h('div', { className:'flex h-2 rounded-full overflow-hidden bg-gray-100' },
+          g14tot ? h('div', { className:'flex h-3 rounded-full overflow-hidden bg-gray-100' },
             h('div', { className:'bg-indigo-500', style:{ width:(I.g14.flow / g14tot * 100) + '%' } }),
             h('div', { className:'bg-emerald-500', style:{ width:(I.g14.stretch / g14tot * 100) + '%' } }),
             h('div', { className:'bg-orange-500', style:{ width:(I.g14.styrka / g14tot * 100) + '%' } })) : null,
-          h('p', { className:'text-xs text-gray-500 mt-1' }, 'Flöde ' + I.g14.flow + ' min · Stretch ' + I.g14.stretch + ' min · Yogastyrka ' + I.g14.styrka + ' min'),
-          h('div', { className:'space-y-1.5 mt-2' }, I.notes.map(function(n, i){ return h('p', { key:i, className:'text-sm rounded-lg px-3 py-2 ' + tone[n[0]] }, n[1]); })),
-          sub('Vilken passtyp ger mest'),
-          typed.length >= 2 ? h('div', { className:'overflow-x-auto' }, h('table', { className:'w-full text-sm' },
-            h('thead', null, h('tr', { className:'text-xs text-gray-400 text-left' },
-              ['', 'Sömn natten efter', 'HRV natten efter', 'Hög stress samma dag', 'Säkerhet'].map(function(x, i){ return h('th', { key:i, className:'font-semibold py-1 pr-2' }, x); }))),
-            h('tbody', null, I.types.map(function(r){
-              var ok = r.n >= 5;
-              return h('tr', { key:r.k, className:'border-t border-gray-100' },
-                h('td', { className:'py-1.5 pr-2 text-gray-700' }, r.l + ' (' + r.n + ')'),
-                h('td', { className:'py-1.5 pr-2 text-gray-800' }, ok ? f1(r.sleep) : '–'),
-                h('td', { className:'py-1.5 pr-2 text-gray-800' }, ok ? f1(r.hrv, 1) + ' ms' : '–'),
-                h('td', { className:'py-1.5 pr-2 text-gray-800' }, ok ? f1(r.stress) + ' min' : '–'),
-                h('td', { className:'py-1.5 text-xs text-gray-500' }, conf(r.n) || 'för få pass'));
-            }))))
-            : h('p', { className:'text-sm text-gray-500' }, 'Behöver minst fem pass med Oura-natt i minst två typer. Nu: ' + I.types.map(function(r){ return r.l.toLowerCase() + ' ' + r.n; }).join(', ') + '.'),
-          h('p', { className:'text-xs text-gray-400 mt-1' }, 'Siffran inom parentes är antal pass. Stretch körs oftast dagen efter gym och flöde på gymdagar, så skillnaden kan komma från gymmet och inte från yogan.'),
-          sub('Kvällsyogan'),
-          (function(){ var E = I.eve;
-            if (!E) return h('p', { className:'text-sm text-gray-500' }, 'Inget kvällspass loggat än. Kör det minst fyra kvällar i veckan i två veckor, så jämförs natten efter med nätterna utan.');
-            if (E.withN < 5 || E.withoutN < 5) return h('p', { className:'text-sm text-gray-500' }, 'Behöver minst fem nätter med och fem utan. Nu: ' + E.withN + ' med, ' + E.withoutN + ' utan.');
-            return h('p', { className:'text-sm text-gray-700' }, 'Natten efter kvällsyoga: sömn ' + f1(E.w.sleep) + ', HRV ' + f1(E.w.hrv, 1) + ' ms, insomning ' + f1(E.w.lat) + ' min (' + E.withN + ' nätter). Utan: sömn ' + f1(E.wo.sleep) + ', HRV ' + f1(E.wo.hrv, 1) + ' ms, insomning ' + f1(E.wo.lat) + ' min (' + E.withoutN + ' nätter). ' + (Math.min(E.withN, E.withoutN) < 14 ? 'Preliminärt.' : '')); })(),
-          sub('Meditationen'),
-          M && M.withN >= 5 && M.withoutN >= 5
-            ? h('p', { className:'text-sm text-gray-700' }, 'Dagar med meditation: ' + f1(M.withStress) + ' min hög stress och sömn ' + f1(M.withSleep) + ' natten efter (' + M.withN + ' dagar). Utan: ' + f1(M.withoutStress) + ' min och sömn ' + f1(M.withoutSleep) + ' (' + M.withoutN + ' dagar). ' + (conf(Math.min(M.withN, M.withoutN)) === 'preliminärt' ? 'Preliminärt, få dagar i minsta gruppen.' : ''))
-            : h('p', { className:'text-sm text-gray-500' }, M ? 'Behöver minst fem dagar med och fem utan för att jämföra. Nu: ' + M.withN + ' med, ' + M.withoutN + ' utan. Mediterar du varje dag finns inget att jämföra med, och det är ett gott tecken.' : 'Ingen meditation loggad än.'));
+          h('p', { className:'text-xs text-gray-600 mt-1.5' }, legend('bg-indigo-500', 'Flöde ' + I.g14.flow + ' min'), legend('bg-emerald-500', 'Stretch ' + I.g14.stretch + ' min'), legend('bg-orange-500', 'Yogastyrka ' + I.g14.styrka + ' min')),
+          sub('Sömnpoäng natten efter, per passtyp'),
+          typed.length >= 2 ? h('div', { className:'space-y-1.5' }, I.types.map(function(r){
+            var ok = r.n >= 5 && r.sleep != null, isBest = ok && best[0].k === r.k && best[0].sleep - best[best.length-1].sleep >= 2;
+            return h('div', { key:r.k, className:'grid items-center gap-2 text-sm', style:{ gridTemplateColumns:'92px 1fr 34px' } },
+              h('span', { className:'text-gray-700 truncate' }, r.l),
+              h('div', { className:'h-3 rounded-full bg-gray-100 overflow-hidden' }, ok ? h('div', { className:'h-full rounded-full ' + (isBest ? 'bg-emerald-500' : 'bg-gray-400'), style:{ width: Math.max(4, (r.sleep - sMin) / (sMax - sMin) * 100) + '%' } }) : null),
+              h('span', { className:'text-right font-semibold ' + (ok ? 'text-gray-800' : 'text-gray-400') }, ok ? f1(r.sleep) : '–'));
+          })) : h('p', { className:'text-sm text-gray-500' }, 'Kommer när minst två passtyper har fem pass var med Oura-natt. Nu: ' + I.types.map(function(r){ return r.l.toLowerCase() + ' ' + r.n; }).join(', ') + '.'),
+          h('details', { className:'mt-4 text-sm' },
+            h('summary', { className:'cursor-pointer font-semibold text-indigo-700' }, 'Visa alla siffror'),
+            sub('Per passtyp'),
+            h('div', { className:'overflow-x-auto' }, h('table', { className:'w-full text-sm' },
+              h('thead', null, h('tr', { className:'text-xs text-gray-400 text-left' },
+                ['', 'Sömn natten efter', 'HRV natten efter', 'Hög stress samma dag', 'Säkerhet'].map(function(x, i){ return h('th', { key:i, className:'font-semibold py-1 pr-2' }, x); }))),
+              h('tbody', null, I.types.map(function(r){
+                var ok = r.n >= 5;
+                return h('tr', { key:r.k, className:'border-t border-gray-100' },
+                  h('td', { className:'py-1.5 pr-2 text-gray-700' }, r.l + ' (' + r.n + ')'),
+                  h('td', { className:'py-1.5 pr-2 text-gray-800' }, ok ? f1(r.sleep) : '–'),
+                  h('td', { className:'py-1.5 pr-2 text-gray-800' }, ok ? f1(r.hrv, 1) + ' ms' : '–'),
+                  h('td', { className:'py-1.5 pr-2 text-gray-800' }, ok ? f1(r.stress) + ' min' : '–'),
+                  h('td', { className:'py-1.5 text-xs text-gray-500' }, conf(r.n) || 'för få pass'));
+              })))),
+            h('p', { className:'text-xs text-gray-400 mt-1' }, 'Siffran inom parentes är antal pass. Stretch körs oftast dagen efter gym och flöde på gymdagar, så skillnaden kan komma från gymmet och inte från yogan.'),
+            sub('Veckodagar'),
+            h('p', { className:'text-gray-600' },
+              I.missed.length ? 'Oftast missad dag: ' + DN[I.missed[0].i].toLowerCase() + ' (' + I.missed[0].miss + ' av ' + I.missed[0].n + '). ' : 'Ingen veckodag missad hittills. ',
+              I.shortest ? 'Kortast pass i snitt på ' + DN[I.shortest.i].toLowerCase() + 'ar, ' + f1(I.shortest.avg) + ' min.' : ''),
+            sub('Kvällsyogan'),
+            !E ? h('p', { className:'text-gray-500' }, 'Inget kvällspass loggat än. Kör det minst fyra kvällar i veckan i två veckor, så jämförs natten efter med nätterna utan.')
+              : !eveOk ? h('p', { className:'text-gray-500' }, 'Behöver minst fem nätter med och fem utan. Nu: ' + E.withN + ' med, ' + E.withoutN + ' utan.')
+              : h('p', { className:'text-gray-700' }, 'Natten efter kvällsyoga: sömn ' + f1(E.w.sleep) + ', HRV ' + f1(E.w.hrv, 1) + ' ms, insomning ' + f1(E.w.lat) + ' min (' + E.withN + ' nätter). Utan: sömn ' + f1(E.wo.sleep) + ', HRV ' + f1(E.wo.hrv, 1) + ' ms, insomning ' + f1(E.wo.lat) + ' min (' + E.withoutN + ' nätter).' + (Math.min(E.withN, E.withoutN) < 14 ? ' Preliminärt.' : '')),
+            sub('Meditationen'),
+            medOk ? h('p', { className:'text-gray-700' }, 'Dagar med meditation: ' + f1(M.withStress) + ' min hög stress och sömn ' + f1(M.withSleep) + ' natten efter (' + M.withN + ' dagar). Utan: ' + f1(M.withoutStress) + ' min och sömn ' + f1(M.withoutSleep) + ' (' + M.withoutN + ' dagar).' + (Math.min(M.withN, M.withoutN) < 14 ? ' Preliminärt.' : ''))
+              : h('p', { className:'text-gray-500' }, M ? 'Behöver minst fem dagar med och fem utan. Nu: ' + M.withN + ' med, ' + M.withoutN + ' utan.' : 'Ingen meditation loggad än.')));
       })(),
 
       // effekt
