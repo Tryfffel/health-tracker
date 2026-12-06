@@ -585,7 +585,7 @@
     };
     var pt = asDone(plan(t, gp, wk, ctx), wk);
 
-    return h('div', { className:'max-w-3xl space-y-6' },
+    return h('div', { className:'space-y-6' },
       h('div', null,
         h('h2', { className:'text-2xl font-bold text-gray-800' }, '🧘 Yoga'),
         (function(){
@@ -640,7 +640,7 @@
             h('p', { className:'text-xs text-gray-500' }, dm(mon) + ' till ' + dm(addDays(mon,6))),
             offset !== 0 ? h('button', { type:'button', onClick:function(){ setOffset(0); }, className:'text-xs text-indigo-600 font-semibold mt-0.5' }, 'Till denna vecka') : null),
           h('button', { type:'button', onClick:function(){ setOffset(offset+1); }, 'aria-label':'Nästa vecka', className:'px-4 py-1.5 rounded-full bg-white shadow-md font-bold' }, '›')),
-        h('ul', { className:'flex flex-col gap-2' }, calDays),
+        h('ul', { className:'grid gap-2 md:grid-cols-2 xl:grid-cols-4' }, calDays),
         h('p', { className:'text-xs text-gray-500 mt-2' }, 'Gym ligger inlagt måndag och fredag, plus onsdag varannan vecka. Tryck på gymknappen för att byta typ (ben, överkropp, helkropp) eller ta bort det en enskild dag, och + Gym för att lägga till. Loggar du styrketräning under Träning räknas den också som gym.')),
 
       // veckogenomgång
@@ -822,7 +822,7 @@
       // regler
       h('div', null,
         h('h3', { className:'text-lg font-bold text-gray-800 mb-3' }, 'Så anpassar sig planen'),
-        h('div', { className:'grid sm:grid-cols-2 gap-3' },
+        h('div', { className:'grid sm:grid-cols-2 xl:grid-cols-4 gap-3' },
           [['Gymdag','25 min Morning Flow, rörlighet som förbereder kroppen. Ingen yogastyrka samma dag.'],
            ['Dagen efter gym','30 min stretch, och höftflödet Yoga Pilates Flow på torsdagar. Efter överkropp höfter och ben, så att axeln får vila.'],
            ['Yogastyrka','Pilates Yoga på onsdag de veckor du inte gymmar då, och Strong Yoga varannan söndag.'],
