@@ -10,8 +10,10 @@
   <meta name="apple-mobile-web-app-title" content="Hälsodagbok">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+  <!-- React ligger i repot (18.3.1) sedan 2026-12-07, så att sidan inte hänger på unpkg. -->
+  <script>if(/[?&]reset=1/.test(location.search)&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):null;}).then(function(){location.replace(location.pathname);});}</script>
+  <script src="react.production.min.js"></script>
+  <script src="react-dom.production.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +44,7 @@
   } } };
   </script>
   <style id="tema">
+    html { background: #F7F1E8; }
     body { background: #F7F1E8; color: #2F2C28; -webkit-font-smoothing: antialiased; letter-spacing: -0.005em; }
     .from-blue-50.to-indigo-100 { background: #F7F1E8 !important; }
     .bg-white { background-color: #FFFFFF; }
@@ -123,13 +126,18 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v6/12 kl 08:05";</script>
+  <script>window.APP_VERSION = "v7/12 kl 05:25";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
   <script src="yoga.js?v=2026120610"></script>
 </head>
 <body>
-<div id="root"></div>
+<div id="root"><div style="font-family:system-ui,sans-serif;max-width:520px;margin:80px auto;padding:0 16px;color:#2F2C28">
+  <p style="font-size:18px;font-weight:600">Laddar Hälsodagbok …</p>
+  <p id="laddfel" style="display:none;font-size:14px;color:#69655E;margin-top:8px">Det tar ovanligt lång tid. Din data är orörd.
+    <a href="?reset=1" style="color:#2A72DE;font-weight:600">Tryck här för att starta om sidan</a>.</p>
+</div></div>
+<script>setTimeout(function(){var e=document.getElementById('laddfel');if(e)e.style.display='block';},6000);</script>
 
 
 <script>
@@ -4703,7 +4711,6 @@ class Felskydd extends React.Component {
 ReactDOM.createRoot(document.getElementById('root')).render(_ce(Felskydd, null, h(WeightStepTracker, null)));
 
 </script>
-  <script>if(/[?&]reset=1/.test(location.search)&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}).then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):null;}).then(function(){location.replace(location.pathname);});}</script>
   <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){reg.update();setInterval(function(){reg.update();},30*60*1000);}).catch(function(){});var reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloaded||!hadController)return;reloaded=true;location.reload();});});}</script>
 </body>
 </html>

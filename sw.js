@@ -5,7 +5,7 @@
 // Viktigt (2026-11-14): hämta med URL-strängen, inte med request-objektet. Safari kastar fel
 // på fetch(navigeringsrequest, {cache:...}), och då föll den gamla versionen tillbaka på en
 // gammal cachad index.html för alltid. Bumpa CACHE vid varje ändring här.
-const CACHE = 'halsa-v10';
+const CACHE = 'halsa-v11';
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys()
