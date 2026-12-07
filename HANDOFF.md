@@ -214,3 +214,4 @@ Datanörd — vill ha statistiskt hederliga analyser (effektstorlekar, konfidens
 - Progression (`level`, `LEVELS`): nivå 2 från yogavecka 8, nivå 3 från vecka 12. Kräver minst 10 yogadagar av de 14 före veckans måndag, annars hålls nivån kvar. Styr styrkepasset, torsdagens flöde, söndagen och måndagens gymdagspass i `plan`.
 - Veckogenomgång (`weekReview`): senast avslutade veckan, på söndagar den innevarande. Gjort, Oura mot fyra veckor före och en regelstyrd justering för nästa vecka.
 - Kvällspass (2026-12-06): frivillig rad `evening` i `plan` från 6/12, Move With Nicole Stretch & Cool Down (D0LvavdptdM, 13 min). Loggas som vanligt yogapass, räknas inte i balansen och döljer inte bytesknapparna. Insikter jämför natten efter med nätter utan (sömn, HRV, insomningstid).
+- 2026-12-07: sw.js v10 rör inte längre navigeringen (Safari visade tom sida). Egna filer nätet först, cache som reserv, sist vanlig fetch.

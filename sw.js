@@ -5,7 +5,7 @@
 // Viktigt (2026-11-14): hämta med URL-strängen, inte med request-objektet. Safari kastar fel
 // på fetch(navigeringsrequest, {cache:...}), och då föll den gamla versionen tillbaka på en
 // gammal cachad index.html för alltid. Bumpa CACHE vid varje ändring här.
-const CACHE = 'halsa-v9';
+const CACHE = 'halsa-v10';
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys()
@@ -16,14 +16,17 @@ self.addEventListener('fetch', function(e){
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
+  // Sidan själv (navigering) går alltid direkt till nätet utan service workern (2026-12-07).
+  // Safari visade en tom sida när workern svarade på navigeringen. Utan workern kan det aldrig hända.
+  if (req.mode === 'navigate') return;
   if (url.origin === location.origin) {
-    var nav = req.mode === 'navigate';
-    var key = nav ? new URL('./index.html', self.registration.scope).href : url.href;
     e.respondWith(
       fetch(url.href, { cache: 'no-store', credentials: 'same-origin' }).then(function(r){
-        if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function(c){ c.put(key, cp); }); }
+        if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function(c){ c.put(url.href, cp); }); }
         return r;
-      }).catch(function(){ return caches.match(key, { ignoreSearch: true }); })
+      }).catch(function(){
+        return caches.match(url.href, { ignoreSearch: true }).then(function(c){ return c || fetch(req); });
+      })
     );
     return;
   }
