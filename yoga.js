@@ -66,6 +66,7 @@
     ['Korta, för gymdagar och stressiga morgnar',['Vr3h5X9kmUo','8URMcK7_PjY','UxU8OCsNbYY']],
     ['Längre flöden, i schemat från nivå 3',['PZB7EkWkj_M','7SU59GxGqbo','B1U-Z1b-EOg']]
   ];
+  var TUE_PILATES_FROM = '2026-12-15';
   var EVENING = 'legs-wall', EVENING_ALT = 'D0LvavdptdM', EVENING_FROM = '2026-12-06';
   var isEve = function(id){ return id === EVENING || id === EVENING_ALT; };
   var GYM = { ben:'Ben', over:'Överkropp', hel:'Helkropp' };
@@ -209,6 +210,10 @@
     // söndag växlar mellan stretch och Strong Yoga så att styrkan inte försvinner ur veckan.
     else if (dow === 5) morning = { id:R('poZBpvLTHNw','98rmMgBwJXE'), why: prev ? '20 min mjukt flöde dagen efter gym' : 'Helgpass, 20 min' };
     else if (dow === 6) morning = lv >= 3 ? { id:'EpRxH1v-nqc', why:'Helgpass, 20 min yogastyrka (nivå 3)' } : { id:R('TDo4HU60IXY','EpRxH1v-nqc'), why: odd ? 'Helgpass, 20 min yogastyrka' : 'Helgpass, 20 min stretch för hela kroppen' };
+    // Tisdag (från 15/12): yoga pilates varje vecka, bålen och hållningen. Dagen efter gym belastar den rätt muskler.
+    else if (dow === 1 && key >= TUE_PILATES_FROM) morning = { id:R('e8TuZbVK3h8','NJU8dcCacRY'), why:'Tisdagens yoga pilates, bål och hållning' };
+    // Onsdag utan gym när tisdagen redan var pilates: stretch, och från nivå 2 Power Yoga varannan vecka.
+    else if (dow === 2 && strength && key >= TUE_PILATES_FROM) morning = lv >= 2 && turn % 2 ? { id:'iYS1P-ZjNsA', why:'Power Yoga, veckans tuffare yogapass (nivå ' + lv + ')' } : { id:R('2eC7TlC2NLs','RvCntPg7oPE'), why:'30 min stretch, pilates körde du i går' };
     else if (prev) morning = prev === 'over' ? { id:R('HIuJA4xS4WM','baqAriam3l8'), why:'Höfter och ben, axeln får vila efter överkroppspasset' }
       : { id: dow === 3 ? 'HIuJA4xS4WM' : R('2eC7TlC2NLs','RvCntPg7oPE'), why: dow === 3 ? 'Höftflödet, rörlighet dagen efter gym' : 'Återhämtning dagen efter gym, 30 min stretch' };
     else if (strength) morning = { id:strength, why:'Yogastyrka, ingen gym nära så kroppen är utvilad' };
@@ -832,6 +837,7 @@
            ['Helg','Högst 20 min. Lördag ett mjukt flöde, söndag stretch eller Strong Yoga varannan vecka.'],
            ['Efter en dålig natt','Ligger sömnen eller dagsformen i Oura minst 8 poäng under ditt 30-dagarssnitt föreslås ett lugnare pass. Kräver att nattens data hunnit synkas, annars använder du knappen Lugnare.'],,
            ['Byt pass själv','Lugnare, Kortare och Tuffare under dagens pass byter direkt. Tryck på samma knapp igen för att gå tillbaka.'],
+           ['Tisdag','Yoga pilates varje tisdag från 15/12, Pilates Yoga Workout och Stretch & Strengthen varannan vecka. Onsdagar utan gym blir då stretch, och från nivå 2 Power Yoga varannan vecka.'],
            ['Kväll','Frivilligt: 10 min Legs up the wall, eller Nicoles Stretch & Cool Down när kroppen är stel. Påverkar inte morgonpasset eller nivåerna, och jämförs mot Oura under Insikter.'],
            ['Progression','Nivå 2 från yogavecka 8: Power Yoga varvas in på styrkedagen och torsdagen blir 35 min vinyasa de veckor du inte gymmat dagen före. Nivå 3 från vecka 12: längre flöden på torsdagar, Strong Yoga varje söndag och 30 min flöde på måndagens gymdag. Steget tas bara om du kört yoga minst 10 av de senaste 14 dagarna.']
           ].map(function(r){ return h('div', { key:r[0], className: card + ' p-4' }, h('p', { className:'font-semibold text-gray-800 mb-1' }, r[0]), h('p', { className:'text-sm text-gray-500' }, r[1])); }))),
