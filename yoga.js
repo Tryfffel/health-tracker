@@ -44,7 +44,8 @@
     // Frivilligt kvällspass, 30 till 60 min före sänggåendet (titeln säger 10 min, videon är 13,5)
     'D0LvavdptdM':{n:'Stretch & Cool Down',m:13,c:'kvall'},
     // Kvällens standard sedan 2026-12-07: ingen video, bara benen upp mot väggen och lugn andning.
-    'legs-wall':{n:'Legs up the wall',m:10,c:'kvall',noVideo:true},
+    // Starta öppnar kvällsmeditationen, som ljud medan du ligger (My Peace of Mindfulness, 11 min).
+    'legs-wall':{n:'Legs up the wall',m:10,c:'kvall',url:'https://www.youtube.com/watch?v=iKNH0t8Zv5c'},
     'yin-sats':{n:'Hot yin, SATS',m:60,c:'yin',url:'https://www.sats.se/'}
   };
   var INTENSITY = { morgon:2, stretch:1, kvall:1, styrka:4, helg:3, yin:1 };
@@ -234,7 +235,7 @@
       auto = nightOf(key, ctx && ctx.oura);
       if (auto) morning = { id:variant('lugn', base, weekend), why:auto + ', lugnare pass i stället för ' + P[base].n };
     }
-    var evening = key >= EVENING_FROM ? { id:EVENING, why:'Ligg 10 min med benen mot väggen, längre utandning än inandning. Två timmar efter middagen. Stel i kroppen? Kör Nicoles Stretch & Cool Down i stället.' } : null;
+    var evening = key >= EVENING_FROM ? { id:EVENING, why:'Starta ger meditationen Calm Down Before Bed (11 min). Lägg telefonen med skärmen nedåt och lyssna med benen mot väggen. Två timmar efter middagen. Stel i kroppen? Kör Nicoles Stretch & Cool Down i stället.' } : null;
     return { key:key, dow:dow, gym:g, morning:morning, lunch:lunch, evening:evening, base:base, swap:swap, auto:!!auto };
   };
 
