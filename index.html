@@ -44,6 +44,15 @@
   } } };
   </script>
   <style id="tema">
+    /* Startsidan: ett enda typsnitt, jämna vikter och storlekar */
+    html body .ren-start.ren-start, html body .ren-start.ren-start * { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif !important; letter-spacing: normal !important; }
+    html body .ren-start.ren-start .font-black, html body .ren-start.ren-start .font-bold, html body .ren-start.ren-start td.font-bold, html body .ren-start.ren-start p.font-bold, html body .ren-start.ren-start span.font-bold, html body .ren-start.ren-start h2, html body .ren-start.ren-start h3 { font-weight: 600 !important; }
+    html body .ren-start.ren-start .font-black.text-xs, html body .ren-start.ren-start .font-black.text-sm, html body .ren-start.ren-start .font-black.text-base, html body .ren-start.ren-start .font-black.text-lg { font-size: 1rem !important; line-height: 1.3 !important; }
+    html body .ren-start.ren-start .font-black.text-xl, html body .ren-start.ren-start .font-black.text-2xl { font-size: 1.4rem !important; line-height: 1.2 !important; }
+    html body .ren-start.ren-start h2 { font-size: 1.15rem !important; line-height: 1.3 !important; }
+    html body .ren-start.ren-start h1 { letter-spacing: -0.025em !important; }
+    html body .ren-start.ren-start .bg-indigo-600, html body .ren-start.ren-start .bg-indigo-500 { background-color: #2B5C9E !important; }
+    html body .ren-start.ren-start .text-indigo-600, html body .ren-start.ren-start .text-indigo-700 { color: #2B5C9E !important; }
     @media (min-width: 768px) { .bara-mobil { display: none !important; } }
     html { background: #F7F1E8; }
     body { background: #F7F1E8; color: #2F2C28; -webkit-font-smoothing: antialiased; letter-spacing: -0.005em; }
@@ -127,7 +136,7 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v14/12 kl 07:10";</script>
+  <script>window.APP_VERSION = "v14/12 kl 07:40";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
   <script src="yoga.js?v=2026121006"></script>
@@ -1335,7 +1344,7 @@ function WeightStepTracker() {
     // Wegovy-påminnelsen är borttagen från startsidan (önskemål 2026-12-14).
     if (!entries.some(function(e){return e.date===todayDS;})) reminders.push({icon:'⚖️', text:'Du har inte loggat din vikt idag.'});
     var backupDue = entries.length >= 5 && (!lastBackup || (Date.now() - new Date(lastBackup).getTime()) > 7*86400000);
-    if (backupDue) reminders.push({icon:'💾', text: lastBackup ? 'Över en vecka sedan senaste backup — din data finns bara i den här webbläsaren.' : 'Du har aldrig tagit en backup — din data finns bara i den här webbläsaren.', action: exportData, actionLabel: 'Ladda ner backup'});
+    if (backupDue) reminders.push({icon:'💾', text: lastBackup ? 'Över en vecka sedan senaste backup — din data finns bara i den här webbläsaren.' : 'Du har aldrig tagit en backup. Din data finns bara i den här webbläsaren.', action: exportData, actionLabel: 'Ladda ner backup'});
     // ── Ny startsida (2026-12-14): hälsning, kroppsbatteri, dagens plan, nyckeltal, veckan och veckans insikt ──
     var nu = new Date(), tim = nu.getHours();
     var halsning = tim < 10 ? 'God morgon' : tim < 17 ? 'Hej' : 'God kväll';
@@ -1358,8 +1367,8 @@ function WeightStepTracker() {
     var tile = function(lbl, val, enhet, sub, col){
       return h('div', { style: { background: '#FFFFFF', borderRadius: '16px', padding: '16px 18px', boxShadow: '0 0 0 1px #ECE4D8', minWidth: 0 } },
         h('p', { style: { margin: 0, fontSize: '13px', color: GRA } }, lbl),
-        h('p', { style: { margin: '4px 0 0', fontFamily: "'Instrument Serif', Georgia, serif", fontSize: '40px', lineHeight: 1, color: BLACK } }, val,
-          h('span', { style: { fontFamily: 'Inter, sans-serif', fontSize: '15px', color: GRA } }, enhet ? ' ' + enhet : '')),
+        h('p', { style: { margin: '6px 0 0', fontSize: '32px', fontWeight: 600, lineHeight: 1.1, color: BLACK } }, val,
+          h('span', { style: { fontSize: '14px', fontWeight: 500, color: GRA } }, enhet ? ' ' + enhet : '')),
         h('p', { style: { margin: '6px 0 0', fontSize: '13px', fontWeight: 600, color: col || GRA } }, sub));
     };
     var dW = parseFloat(stats.diff);
@@ -1393,12 +1402,12 @@ function WeightStepTracker() {
     else if (midja && midja.first - midja.last >= 3) insikt = ['Midjan har krympt ' + nf1(midja.first - midja.last, 1) + ' cm.', 'Det är det mått som säger mest om bukfettet, och det går åt rätt håll.', 'insights', 'Se måtten'];
     else if (hrvB != null && hrv != null && hrv < hrvB * 0.85) insikt = ['HRV ligger under ditt snitt i natt.', 'Ett lugnare pass i dag gör mer nytta än ett tufft.', 'oura', 'Se Oura'];
     var veckoPass = workouts.filter(function(w){ return w.date >= ymdL(mon); }).length;
-    return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '1120px' } },
+    return h('div', { className: 'ren-start', style: { display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '1080px' } },
       // rubrik
       h('header', null,
         h('p', { style: { margin: 0, fontSize: '13px', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: GRA } },
           dagTxt + (lvlInfo && lvlInfo.wk > 0 ? ' · Yogavecka ' + lvlInfo.wk + ' · Nivå ' + lvlInfo.lvl : '')),
-        h('h1', { style: { margin: '4px 0 0', fontFamily: "'Instrument Serif', Georgia, serif", fontWeight: 400, fontSize: '44px', lineHeight: 1.05, color: BLACK } }, halsning + ', David')),
+        h('h1', { style: { margin: '6px 0 0', fontWeight: 700, fontSize: '34px', lineHeight: 1.1, color: BLACK } }, halsning + ', David')),
       // påminnelser, bara när något väntar
       reminders.length ? h('div', { style: Object.assign({}, kortStil, { padding: '8px 20px' }) },
         reminders.map(function(r, i){ return h('div', { key: i, style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 0', borderTop: i ? '1px solid #EFEAE0' : 'none' } },
@@ -1411,7 +1420,7 @@ function WeightStepTracker() {
           window.Yoga ? h(window.Yoga.Today, { workouts: workouts, gymPlan: gymPlan, ouraData: ouraData, dayLogs: dayLogs, onSwap: yogaSwap, onToggleMed: yogaMedToggle, onToggle: yogaToggle, onOpen: function(){ setView('yoga'); } }) : null),
         batteryCard ? h('div', { style: { flex: '1 1 300px', minWidth: 0 } }, batteryCard) : null),
       // nyckeltal
-      tiles.length ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px' } }, tiles) : null,
+      tiles.length ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' } }, tiles) : null,
       // veckan + insikt
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '20px' } },
         h('div', { style: Object.assign({ flex: '1 1 320px', minWidth: 0 }, kortStil) },
@@ -1423,7 +1432,7 @@ function WeightStepTracker() {
             h('button', { onClick: function(){ setView('workouts'); }, style: { padding: '10px 16px', borderRadius: '999px', border: '1px solid #DDD5C7', background: '#FFF', color: BLACK, fontWeight: 600, fontSize: '14px' } }, '+ Logga pass'))),
         insikt ? h('div', { style: { flex: '1 1 300px', minWidth: 0, background: BLACK, color: '#F5F1EA', borderRadius: '20px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '10px' } },
           h('p', { style: { margin: 0, fontSize: '12px', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: '#C9C2B5' } }, 'Veckans insikt'),
-          h('p', { style: { margin: 0, fontFamily: "'Instrument Serif', Georgia, serif", fontSize: '28px', lineHeight: 1.2, color: '#F5F1EA' } }, insikt[0]),
+          h('p', { style: { margin: 0, fontWeight: 600, fontSize: '21px', lineHeight: 1.3, color: '#F5F1EA' } }, insikt[0]),
           h('p', { style: { margin: 0, fontSize: '15px', lineHeight: 1.5, color: '#DDD6C9' } }, insikt[1]),
           h('button', { onClick: function(){ setView(insikt[2]); }, style: { marginTop: 'auto', alignSelf: 'flex-start', padding: 0, border: 'none', background: 'none', color: '#A9C6EC', fontWeight: 600, fontSize: '14px', cursor: 'pointer' } }, insikt[3] + ' →')) : null),
       // Plateau warning banner
@@ -1446,26 +1455,27 @@ function WeightStepTracker() {
           )
         )
       ) : null,
-      // ── I natt: nattens sömndetaljer från Oura ──
-      (nattRad && nattRad.total_sleep_min != null) ? h('div', { className: 'bg-white rounded-2xl shadow-md mb-4 p-5' },
-        h('div', { className: 'flex items-center justify-between mb-3 flex-wrap gap-1' },
-          h('h2', { className: 'font-bold text-gray-800' }, '🌙 I natt'),
-          h('p', { className: 'text-xs text-gray-400' }, new Date(nattRad.date).toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' }))
-        ),
-        h('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
+      // ── I natt: nattens sömn från Oura, med synkknapp ──
+      (nattRad && nattRad.total_sleep_min != null) ? h('div', { style: kortStil },
+        h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '14px' } },
+          h('div', null,
+            etikett('I natt'),
+            h('p', { style: { margin: '4px 0 0', fontSize: '13px', color: GRA } }, new Date(nattRad.date).toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' }))),
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+            h('span', { style: { fontSize: '12px', color: GRA } }, ouraLastSync ? 'Oura synkad ' + (function(){ var t = new Date(ouraLastSync); return (t.toDateString() === new Date().toDateString() ? '' : t.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }) + ' ') + t.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }); })() : 'Oura inte synkad'),
+            h('button', { onClick: triggerOuraSync, disabled: ouraSyncing, style: { padding: '8px 14px', borderRadius: '999px', border: '1px solid #DDD5C7', background: '#FFF', color: BLA, fontWeight: 600, fontSize: '13px', cursor: 'pointer', opacity: ouraSyncing ? 0.5 : 1 } }, ouraSyncing ? 'Synkar...' : 'Synka'))),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' } },
           [
-            ['⏰ Sömntid', Math.floor(nattRad.total_sleep_min/60) + 'h ' + (nattRad.total_sleep_min%60) + 'm', (ouraStats && ouraStats.avgSleepMin != null) ? '7d-snitt ' + Math.floor(ouraStats.avgSleepMin/60) + 'h ' + Math.round(ouraStats.avgSleepMin%60) + 'm' : null],
-            nattRad.sleep_efficiency != null ? ['💤 Effektivitet', nattRad.sleep_efficiency + '%', null] : null,
-            (nattRad.deep_sleep_min != null && nattRad.rem_sleep_min != null) ? ['🌊 Djup / REM', Math.round(nattRad.deep_sleep_min/nattRad.total_sleep_min*100) + '% / ' + Math.round(nattRad.rem_sleep_min/nattRad.total_sleep_min*100) + '%', null] : null,
-            nattRad.sleep_latency_min != null ? ['⚡ Insomning', nattRad.sleep_latency_min + ' min', null] : null
-          ].filter(function(x){ return x; }).map(function(s, i) {
-            return h('div', { key: i, className: 'bg-gray-50 rounded-lg px-3 py-2 text-center' },
-              h('p', { className: 'text-xs text-gray-400' }, s[0]),
-              h('p', { className: 'text-base font-black text-gray-800' }, s[1]),
-              s[2] ? h('p', { className: 'text-xs text-gray-400' }, s[2]) : null
-            );
-          })
-        )
+            ['Sömntid', Math.floor(nattRad.total_sleep_min/60) + 'h ' + (nattRad.total_sleep_min%60) + 'm', (ouraStats && ouraStats.avgSleepMin != null) ? '7d-snitt ' + Math.floor(ouraStats.avgSleepMin/60) + 'h ' + Math.round(ouraStats.avgSleepMin%60) + 'm' : null],
+            nattRad.sleep_efficiency != null ? ['Effektivitet', nattRad.sleep_efficiency + '%', null] : null,
+            (nattRad.deep_sleep_min != null && nattRad.rem_sleep_min != null) ? ['Djup / REM', Math.round(nattRad.deep_sleep_min/nattRad.total_sleep_min*100) + '% / ' + Math.round(nattRad.rem_sleep_min/nattRad.total_sleep_min*100) + '%', null] : null,
+            nattRad.sleep_latency_min != null ? ['Insomning', nattRad.sleep_latency_min + ' min', null] : null
+          ].filter(function(x){ return x; }).map(function(t, i) {
+            return h('div', { key: i, style: { background: '#F7F3EC', borderRadius: '12px', padding: '12px 14px' } },
+              h('p', { style: { margin: 0, fontSize: '12px', color: GRA } }, t[0]),
+              h('p', { style: { margin: '4px 0 0', fontSize: '20px', fontWeight: 600, color: BLACK } }, t[1]),
+              t[2] ? h('p', { style: { margin: '2px 0 0', fontSize: '12px', color: GRA } }, t[2]) : null);
+          }))
       ) : null,
       null
     );
