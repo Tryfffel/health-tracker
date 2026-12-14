@@ -137,10 +137,10 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v14/12 kl 14:45";</script>
+  <script>window.APP_VERSION = "v14/12 kl 20:45";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
-  <script src="yoga.js?v=2026121415"></script>
+  <script src="yoga.js?v=2026121416"></script>
 </head>
 <body>
 <div id="root"><div style="font-family:system-ui,sans-serif;max-width:520px;margin:80px auto;padding:0 16px;color:#2F2C28">
@@ -891,6 +891,31 @@ function WeightStepTracker() {
     var id = setTimeout(function(){ cloudSync(false); }, 45000);
     return function(){ clearTimeout(id); };
   }, [entries, workouts, dayLogs, wegovyDoses, experiments, checkups, goalWeight, height, yearlyGoal, targetRate, gymPlan, deletedIds]);
+
+  // ── HEMSKÄRMSWIDGET ─────────────────────────────────────────────────────
+  // Skriver widget.json (veckans yogaplan + vad som är avbockat) till repot så att
+  // Scriptable-widgeten på iPhone kan läsa den. Bara token behövs, inget lösenord.
+  // Skrivs bara när innehållet ändrats, och högst var 5:e sekund.
+  useEffect(function(){
+    if (loading || !appSettings.ghToken || !window.Yoga || !window.Yoga.widgetFeed) return;
+    var id = setTimeout(async function(){
+      try {
+        var feed = window.Yoga.widgetFeed(gymPlan, workouts, ouraData, dayLogs);
+        var sig = JSON.stringify(Object.assign({}, feed, { generated: null }));
+        if (localStorage.getItem('widget-sig') === sig) return;
+        var url = 'https://api.github.com/repos/Tryfffel/health-tracker/contents/widget.json';
+        var headers = { 'Authorization': 'Bearer ' + appSettings.ghToken, 'Accept': 'application/vnd.github+json' };
+        var sha = null, r0 = await fetch(url + '?t=' + Date.now(), { headers: headers });
+        if (r0.ok) sha = (await r0.json()).sha;
+        var body = { message: 'Widget ' + todayStr(), content: btoa(unescape(encodeURIComponent(JSON.stringify(feed)))) };
+        if (sha) body.sha = sha;
+        var r = await fetch(url, { method: 'PUT', headers: headers, body: JSON.stringify(body) });
+        if (!r.ok) throw new Error('GitHub ' + r.status);
+        localStorage.setItem('widget-sig', sig);
+      } catch (e) { console.warn('widget.json', e); }
+    }, 5000);
+    return function(){ clearTimeout(id); };
+  }, [loading, workouts, gymPlan, dayLogs, ouraData]);
 
   // Skriver, läser tillbaka OCH avkrypterar — annars vet man inte om synken
   // faktiskt fungerar, bara att ett anrop inte kraschade.

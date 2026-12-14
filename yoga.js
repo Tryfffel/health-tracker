@@ -980,5 +980,27 @@
     );
   }
 
-  window.Yoga = { View: View, Today: Today, plan: plan, insights: insights, weekReview: weekReview, level: level, medPlan: medPlan, MED: MED, P: P, GYM: GYM, makeYoga: makeYoga, fromYogaveckan: fromYogaveckan, ymd: ymd };
+  // ── Flöde till hemskärmswidgeten (Scriptable) ──
+  // Appen skriver widget.json till repot. Bara planen och vad som är avbockat, inga hälsosiffror
+  // (de läser widgeten direkt ur oura-data.json).
+  var widgetFeed = function(gymPlan, workouts, oura, dayLogs){
+    var t = todayD(), days = [];
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(t, i), p = asDone(plan(d, gymPlan, workouts, { oura:oura, dayLogs:dayLogs }), workouts), k = p.key;
+      var m = P[p.morning.id], mp = medPlan(d, oura, dayLogs);
+      days.push({
+        date:k, dow:DN[p.dow], gym: p.gym ? GYM[p.gym] : null, gymDone: gymDone(k, workouts),
+        morning:{ n:m.n, m:m.m, why:p.morning.why, url:Y(p.morning.id), done:has(workouts, k, p.morning.id) },
+        evening: p.evening ? { n:P[p.evening.id].n, m:P[p.evening.id].m, done:has(workouts, k, EVENING) || has(workouts, k, EVENING_ALT) } : null,
+        med:{ n:MED[mp.id].n, done:mp.done }
+      });
+    }
+    var yd = {}; yogaOf(workouts).forEach(function(w){ if (!isEve(w.yoga)) yd[w.date] = 1; });
+    var streak = 0, c = yd[ymd(t)] ? t : addDays(t,-1);
+    while (yd[ymd(c)]) { streak++; c = addDays(c,-1); }
+    var lv = level(t, workouts);
+    return { v:1, generated:new Date().toISOString(), yogaWeek:lv.wk, level:lv.lvl, streak:streak, days:days };
+  };
+
+  window.Yoga = { View: View, Today: Today, plan: plan, insights: insights, weekReview: weekReview, level: level, medPlan: medPlan, MED: MED, P: P, GYM: GYM, makeYoga: makeYoga, fromYogaveckan: fromYogaveckan, ymd: ymd, widgetFeed: widgetFeed };
 })();
