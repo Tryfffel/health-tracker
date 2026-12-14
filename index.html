@@ -127,7 +127,7 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v14/12 kl 06:30";</script>
+  <script>window.APP_VERSION = "v14/12 kl 07:10";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
   <script src="yoga.js?v=2026121006"></script>
@@ -1332,7 +1332,7 @@ function WeightStepTracker() {
     var todayD3 = new Date(); todayD3.setHours(0,0,0,0);
     var todayDS = todayD3.getFullYear()+'-'+String(todayD3.getMonth()+1).padStart(2,'0')+'-'+String(todayD3.getDate()).padStart(2,'0');
     var reminders = [];
-    if (todayD3.getDay() === appSettings.injectionDay && wegovyDoses && !wegovyDoses.some(function(d){return d.date===todayDS;})) reminders.push({icon:'💉', text:'Dags för Wegovy-dos idag (' + WEEKDAY_NAMES[appSettings.injectionDay] + ').'});
+    // Wegovy-påminnelsen är borttagen från startsidan (önskemål 2026-12-14).
     if (!entries.some(function(e){return e.date===todayDS;})) reminders.push({icon:'⚖️', text:'Du har inte loggat din vikt idag.'});
     var backupDue = entries.length >= 5 && (!lastBackup || (Date.now() - new Date(lastBackup).getTime()) > 7*86400000);
     if (backupDue) reminders.push({icon:'💾', text: lastBackup ? 'Över en vecka sedan senaste backup — din data finns bara i den här webbläsaren.' : 'Du har aldrig tagit en backup — din data finns bara i den här webbläsaren.', action: exportData, actionLabel: 'Ladda ner backup'});
