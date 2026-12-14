@@ -217,3 +217,8 @@ Datanörd — vill ha statistiskt hederliga analyser (effektstorlekar, konfidens
 - 2026-12-07: sw.js v10 rör inte längre navigeringen (Safari visade tom sida). Egna filer nätet först, cache som reserv, sist vanlig fetch.
 - 2026-12-07: kvällsraden är Legs up the wall (legs-wall, 10 min, ingen video). Nicoles D0LvavdptdM är alternativ. Båda räknas som kvällspass (isEve) i insikterna.
 - 2026-12-08: yoga pilates varje tisdag från 15/12 (TUE_PILATES_FROM). Onsdag utan gym blir stretch, från nivå 2 Power Yoga varannan vecka. Gym oförändrat: mån, fre, varannan ons.
+
+## Ny design, steg 1 (2026-12-14): meny och startsida
+- Menyn: fyra huvudval (HUVUD: Idag, Plan, Kropp, Insikter) som var och en pekar på befintliga vyer, + Logga (vy 'add'), och Historik, Inställningar, Backup längst ner (MER). Grupper med flera vyer får flikar överst (VYNAMN). Mobil: fast flikrad nertill med Logga i mitten, klassen bara-mobil döljs från 768 px.
+- Startsidan (renderOverview): hälsning, påminnelser bara när något väntar, Dagens yoga + kroppsbatteri, fyra nyckeltal (vikt, midja, vilopuls, HRV från senaste hela natten), veckan som sju rutor, veckans insikt och I natt. Viktkortet (hero) och snabbstatus är borttagna från startsidan.
+- Skisserna för resten ligger på Design-canvasen "Hälsodagbok, ny design".
