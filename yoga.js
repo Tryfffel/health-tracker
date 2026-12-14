@@ -529,6 +529,7 @@
     var _d = useState(today), otherDate = _d[0], setOtherDate = _d[1];
     var _p = useState('dqIZnyUtKXI'), otherId = _p[0], setOtherId = _p[1];
     var _i = useState(''), imp = _i[0], setImp = _i[1];
+    var _s = useState(null), openSwap = _s[0], setOpenSwap = _s[1];
 
     var cycleGym = function(k){
       var cur = plannedGym(k, gp);
@@ -614,7 +615,7 @@
 
     return h('div', { className:'space-y-6' },
       h('div', null,
-        h('h2', { className:'text-2xl font-bold text-gray-800' }, '🧘 Yoga'),
+        h('h1', { style:{ margin:0, fontWeight:700, fontSize:'34px', lineHeight:1.1, letterSpacing:'-0.025em', color:'#1F1D1A' } }, 'Plan'),
         (function(){
           var wkNo = yogaWeek(t);
           if (wkNo < 1) return null;
@@ -629,24 +630,86 @@
         })(),
         h('p', { className:'text-sm text-gray-500 mt-1' }, 'Lägg in gympassen i kalendern så planeras yogan om runt dem. Avbockade pass sparas som träningspass och syns i Träning och statistiken.')),
 
-      // i dag
-      h('div', { className: card + ' p-5' },
-        h('p', { className:'text-xs font-bold uppercase tracking-wider text-gray-400' }, DN[pt.dow] + ' · vecka ' + isoWeek(t)),
-        h('div', { className:'divide-y divide-gray-100' },
-          pRow('Morgon', pt.morning, false),
-          swapChips(pt, today, wk, props.onSwap),
-          (function(){ var mp = medPlan(t, props.ouraData, props.dayLogs); return h('div', { className:'flex items-center justify-between gap-3 flex-wrap py-3' },
-            h('div', { className:'min-w-0' },
-              h('p', { className:'text-xs font-bold uppercase tracking-wider text-teal-600' }, 'Meditation efter yogan'),
-              h('p', { className:'text-lg font-semibold text-gray-800' }, MED[mp.id].m + ' min ' + MED[mp.id].n),
-              h('p', { className:'text-sm text-gray-500' }, mp.why)),
-            h('div', { className:'flex gap-2' }, h('a', { href:Y(mp.id), target:'_blank', rel:'noopener', className:'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold text-white whitespace-nowrap bg-teal-600 hover:bg-teal-700' }, '▶ Starta'), btnDone(mp.done, function(){ props.onToggleMed(today, mp.id); }))); })(),
-          pt.lunch ? pRow('Lunch', pt.lunch, true) : null,
-          pt.evening ? pRow('Kväll', pt.evening, false) : null,
-          pt.gym ? h('div', { className:'flex items-center justify-between gap-3 flex-wrap py-3' },
-            h('div', null, h('p', { className:'text-xs font-bold uppercase tracking-wider text-violet-600' }, 'Gym'), h('p', { className:'text-lg font-semibold text-gray-800' }, GYM[pt.gym])),
-            btnDone(gymDone(today, wk), function(){ props.onToggleGym(today, pt.gym); }, '✓ Gym gjort', '✓ Gym klart')) : null),
-        h('div', { className:'border-t border-gray-100 pt-4 mt-1 flex flex-wrap gap-2 items-center' },
+      // ── Plan: veckan dag för dag (skiss "Plan") ──
+      (function(){
+        var GRA = '#6B665E', BLA = '#2B5C9E', SVART = '#1F1D1A', mon = addDays(mon0, offset*7);
+        var nb = function(on, onClick, aria, size, future){ return h('button', { type:'button', disabled:future, onClick:onClick, 'aria-pressed':on, 'aria-label':aria,
+          style:{ width:size+'px', height:size+'px', borderRadius:'50%', flexShrink:0, padding:0, cursor:future ? 'default' : 'pointer', opacity:future ? 0.4 : 1, display:'grid', placeItems:'center', fontSize:(size-12)+'px', color:'#FFF',
+            border: on ? 'none' : '1.5px solid #B8B0A2', background: on ? BLA : '#FFF' } }, on ? '✓' : ''); };
+        var pill = function(label, col, on, onClick, aria, future, extra){ return h('span', { style:{ display:'inline-flex', alignItems:'center', gap:'8px', padding:'6px 12px 6px 8px', borderRadius:'999px', border:'1px solid #E4DDD0', background:'#FFF', fontSize:'13px' } },
+          nb(on, onClick, aria, 18, future), h('span', { style:{ fontWeight:600, color:col, textDecoration: on ? 'line-through' : 'none', opacity: on ? 0.7 : 1 } }, label), extra ? h('span', { style:{ color:GRA } }, extra) : null); };
+        var chipB = function(txt, on, onClick){ return h('button', { type:'button', onClick:onClick, 'aria-pressed':on, style:{ padding:'5px 11px', borderRadius:'999px', border:'1px solid ' + (on ? SVART : '#DDD5C7'), background:on ? SVART : '#FFF', color:on ? '#FFF' : SVART, fontSize:'12px', fontWeight:500, cursor:'pointer' } }, txt); };
+        var days = [0,1,2,3,4,5,6].map(function(i){
+          var d = addDays(mon,i), p = asDone(plan(d, gp, wk, ctx), wk), k = p.key, future = k > today, isToday = k === today;
+          var mp = medPlan(d, props.ouraData, props.dayLogs);
+          var lg = (props.dayLogs && props.dayLogs[k]) || {};
+          var morningDone = has(wk,k,p.morning.id);
+          var eveOn = p.evening ? (has(wk,k,p.evening.id) || has(wk,k,EVENING_ALT)) : false;
+          var planned = [p.morning.id, p.lunch && p.lunch.id, p.evening && p.evening.id].filter(Boolean);
+          var extra = ylog.filter(function(w){ return w.date === k && planned.indexOf(w.yoga) < 0; });
+          var yMinDag = P[p.morning.id].m + (p.lunch ? P[p.lunch.id].m : 0) + (p.evening ? P[p.evening.id].m : 0);
+          var gd = gymDone(k, wk);
+          var visaByt = props.onSwap && !morningDone && !future || (props.onSwap && future);
+          var oppet = openSwap === k;
+          return h('div', { key:k, style:{ display:'grid', gridTemplateColumns:'64px minmax(0,1fr)', gap:'16px', alignItems:'start', padding:'16px 12px', borderBottom: i < 6 ? '1px solid #EFEAE0' : 'none', background: isToday ? '#EEF3FA' : 'transparent', borderRadius: isToday ? '14px' : 0 } },
+            h('div', null, h('p', { style:{ margin:0, fontWeight:700 } }, DN[i].slice(0,3)), h('p', { style:{ margin:0, fontSize:'13px', color:GRA } }, d.getDate() + '/' + (d.getMonth()+1)), isToday ? h('p', { style:{ margin:'6px 0 0', fontSize:'12px', fontWeight:600, color:BLA } }, 'I dag') : null),
+            h('div', null,
+              h('div', { style:{ display:'flex', justifyContent:'space-between', gap:'12px', alignItems:'flex-start' } },
+                h('div', { style:{ minWidth:0 } },
+                  h('p', { style:{ margin:0, fontWeight:600, fontSize:'15px' } }, h('a', { href:Y(p.morning.id), target:'_blank', rel:'noopener', style:{ color:SVART, textDecoration:'none', textDecorationLine: morningDone ? 'line-through' : 'none' } }, P[p.morning.id].n), h('span', { style:{ fontWeight:400, color:GRA } }, ' ' + P[p.morning.id].m + ' min')),
+                  h('p', { style:{ margin:'2px 0 0', fontSize:'13px', color:GRA } }, p.morning.why),
+                  (visaByt && !morningDone) ? h('div', { style:{ marginTop:'6px' } },
+                    oppet ? h('div', { style:{ display:'flex', gap:'6px', flexWrap:'wrap', alignItems:'center' } },
+                      h('span', { style:{ fontSize:'12px', color:GRA } }, 'Byt pass:'),
+                      SWAPS.map(function(x){ var v = x[0], byNight = v === 'lugn' && p.auto, on = p.swap === v || byNight; return h('span', { key:v }, chipB(x[1], on, function(){ props.onSwap(k, on ? (byNight ? 'plan' : '') : v); })); }),
+                      p.auto ? h('button', { type:'button', onClick:function(){ props.onSwap(k, 'plan'); }, style:{ border:'none', background:'none', color:BLA, fontWeight:600, fontSize:'12px', textDecoration:'underline', cursor:'pointer' } }, 'Kör planens pass ändå') : null,
+                      h('button', { type:'button', onClick:function(){ setOtherDate(k > today ? today : k); document.getElementById('yoga-bibliotek') && document.getElementById('yoga-bibliotek').scrollIntoView({ behavior:'smooth' }); }, style:{ padding:'5px 11px', borderRadius:'999px', border:'1px solid #DDD5C7', background:'#FFF', fontSize:'12px', fontWeight:500, cursor:'pointer' } }, 'Välj ur biblioteket'))
+                    : h('button', { type:'button', onClick:function(){ setOpenSwap(k); }, style:{ padding:0, border:'none', background:'none', fontWeight:600, fontSize:'12px', color:BLA, cursor:'pointer' } }, 'Byt pass')) : null),
+                h('div', { style:{ display:'flex', gap:'10px', alignItems:'center' } },
+                  h('span', { style:{ fontSize:'12px', color:GRA, whiteSpace:'nowrap' } }, 'Yoga ' + yMinDag + ' min'),
+                  nb(morningDone, function(){ props.onToggle(k, p.morning.id); }, 'Bocka av ' + P[p.morning.id].n, 28, future))),
+              h('div', { style:{ display:'flex', flexWrap:'wrap', gap:'8px', marginTop:'12px' } },
+                pill('Meditation', '#2F8F83', !!mp.done, function(){ props.onToggleMed(k, mp.id); }, 'Bocka av meditation', future),
+                p.lunch ? pill('Lunch', '#B5532A', has(wk,k,p.lunch.id), function(){ props.onToggle(k, p.lunch.id); }, 'Bocka av lunchpass', future) : null,
+                p.evening ? pill('Legs up the wall', GRA, eveOn, function(){ props.onToggle(k, p.evening.id); }, 'Bocka av Legs up the wall', future) : null,
+                pill('Läsa bok', '#7A5C9E', !!lg.bok, function(){ props.onToggleTag && props.onToggleTag(k, 'bok'); }, 'Bocka av läsa bok', future, '15 min'),
+                pill('Dagbok', '#7A5C9E', !!lg.dagbok, function(){ props.onToggleTag && props.onToggleTag(k, 'dagbok'); }, 'Bocka av dagbok', future),
+                p.gym ? pill('Gym', SVART, gd, function(){ props.onToggleGym(k, p.gym); }, 'Bocka av gympass', future, GYM[p.gym]) : h('button', { type:'button', onClick:function(){ cycleGym(k); }, style:{ padding:'6px 12px', borderRadius:'999px', border:'1px dashed #B8B0A2', background:'transparent', color:GRA, fontSize:'13px', fontWeight:500, cursor:'pointer' } }, '+ Gym')),
+              (p.gym) ? h('button', { type:'button', onClick:function(){ cycleGym(k); }, style:{ marginTop:'6px', padding:0, border:'none', background:'none', fontSize:'12px', color:BLA, fontWeight:600, cursor:'pointer' } }, 'Byt gymtyp eller ta bort') : null,
+              extra.length ? h('p', { style:{ margin:'8px 0 0', fontSize:'12px', color:GRA } }, 'Även loggat: ' + extra.map(function(w){ return P[w.yoga].n + ' (' + w.duration + ' min)'; }).join(', ')) : null));
+        });
+        var Lv = level(t, wk);
+        var aside = h('div', { style:{ flex:'1 1 240px', minWidth:0, display:'flex', flexDirection:'column', gap:'16px' } },
+          h('div', { style:{ background:'#FFF', borderRadius:'20px', padding:'20px', boxShadow:'0 0 0 1px #ECE4D8' } },
+            h('p', { style:{ margin:0, fontSize:'12px', fontWeight:600, letterSpacing:'.06em', textTransform:'uppercase', color:GRA } }, 'Veckomål yoga'),
+            h('p', { style:{ margin:'8px 0 0', fontSize:'28px', fontWeight:600 } }, wMin, h('span', { style:{ fontSize:'14px', fontWeight:500, color:GRA } }, ' av ' + WEEK_GOAL + ' min')),
+            h('div', { style:{ height:'8px', borderRadius:'999px', background:'#ECE6DA', marginTop:'10px', overflow:'hidden' } }, h('div', { style:{ width:Math.min(100, Math.round(wMin / WEEK_GOAL * 100)) + '%', height:'100%', background:BLA } })),
+            h('p', { style:{ margin:'10px 0 0', fontSize:'13px', color:GRA, lineHeight:1.45 } }, 'Legs up the wall räknas som yoga. ' + gymWeek + ' gympass hittills i veckan.')),
+          h('div', { style:{ background:'#FFF', borderRadius:'20px', padding:'20px', boxShadow:'0 0 0 1px #ECE4D8' } },
+            h('p', { style:{ margin:0, fontSize:'12px', fontWeight:600, letterSpacing:'.06em', textTransform:'uppercase', color:GRA } }, 'Varje dag'),
+            h('ul', { style:{ margin:'10px 0 0', padding:0, listStyle:'none', fontSize:'14px', lineHeight:1.8, color:'#3D3A35' } },
+              h('li', null, 'Yoga på morgonen'), h('li', null, 'Meditation 11 min efter yogan'), h('li', null, 'Legs up the wall 10 min på kvällen'), h('li', null, 'Läsa bok 15 min'), h('li', null, 'Skriva dagbok'))),
+          h('div', { style:{ background:'#FFF', borderRadius:'20px', padding:'20px', boxShadow:'0 0 0 1px #ECE4D8' } },
+            h('p', { style:{ margin:0, fontSize:'12px', fontWeight:600, letterSpacing:'.06em', textTransform:'uppercase', color:GRA } }, 'Nivå'),
+            h('p', { style:{ margin:'8px 0 0', fontSize:'28px', fontWeight:600 } }, Lv.lvl, h('span', { style:{ fontSize:'14px', fontWeight:500, color:GRA } }, ' av 3')),
+            h('p', { style:{ margin:'6px 0 0', fontSize:'13px', color:GRA } }, 'Yogavecka ' + yogaWeek(t))));
+        return h('div', { style:{ display:'flex', flexDirection:'column', gap:'20px' } },
+          h('div', { style:{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'12px', flexWrap:'wrap' } },
+            h('p', { style:{ margin:0, fontSize:'13px', fontWeight:600, letterSpacing:'.06em', textTransform:'uppercase', color:GRA } }, 'Vecka ' + isoWeek(mon) + ' · ' + dm(mon) + ' till ' + dm(addDays(mon,6))),
+            h('div', { style:{ display:'flex', gap:'8px' } },
+              h('button', { type:'button', onClick:function(){ setOffset(offset-1); }, 'aria-label':'Föregående vecka', style:{ width:'44px', height:'44px', borderRadius:'12px', border:'1px solid #DDD5C7', background:'#FFF', fontWeight:600, fontSize:'18px', cursor:'pointer' } }, '‹'),
+              h('button', { type:'button', onClick:function(){ setOffset(offset+1); }, 'aria-label':'Nästa vecka', style:{ width:'44px', height:'44px', borderRadius:'12px', border:'1px solid #DDD5C7', background:'#FFF', fontWeight:600, fontSize:'18px', cursor:'pointer' } }, '›'),
+              offset !== 0 ? h('button', { type:'button', onClick:function(){ setOffset(0); }, style:{ padding:'0 16px', height:'44px', borderRadius:'999px', border:'1px solid #DDD5C7', background:'#FFF', fontWeight:600, fontSize:'14px', cursor:'pointer', color:BLA } }, 'Till denna vecka') : null,
+              h('button', { type:'button', onClick:function(){ document.getElementById('yoga-bibliotek') && document.getElementById('yoga-bibliotek').scrollIntoView({ behavior:'smooth' }); }, style:{ padding:'0 18px', height:'44px', borderRadius:'999px', border:'none', background:SVART, color:'#FFF', fontWeight:600, fontSize:'14px', cursor:'pointer' } }, '+ Lägg till pass'))),
+          h('div', { style:{ display:'flex', flexWrap:'wrap', gap:'20px', alignItems:'flex-start' } },
+            h('div', { 'aria-label':'Veckan dag för dag', style:{ flex:'3 1 520px', minWidth:0, background:'#FFF', borderRadius:'20px', padding:'8px 12px', boxShadow:'0 0 0 1px #ECE4D8' } }, days),
+            aside),
+          h('p', { style:{ margin:0, fontSize:'13px', color:GRA } }, 'Gym ligger inlagt måndag och fredag, plus onsdag varannan vecka. Loggar du styrketräning under Träning räknas den också som gym.'));
+      })(),
+
+      // annat pass eller en tidigare dag
+      h('div', { id:'yoga-bibliotek', className: card + ' p-5' },
+        h('div', { className:'flex flex-wrap gap-2 items-center' },
           h('p', { className:'w-full text-xs font-bold uppercase tracking-wider text-gray-400' }, 'Annat pass eller en tidigare dag'),
           h('input', { type:'date', value:otherDate, max:today, onChange:function(e){ setOtherDate(e.target.value); }, className:'px-3 py-2 border rounded-lg text-sm outline-none' }),
           h('select', { value:otherId, onChange:function(e){ setOtherId(e.target.value); }, className:'flex-1 min-w-[180px] px-3 py-2 border rounded-lg text-sm outline-none bg-white' },
@@ -657,18 +720,6 @@
               if (has(wk, d, otherId)) { props.toast('Det passet är redan loggat ' + (d === today ? 'i dag' : dm(parse(d))), 'error'); return; }
               props.onToggle(d, otherId);
             }, className:'px-4 py-2 rounded-full text-sm font-bold border-2 border-indigo-600 text-indigo-700 bg-white' }, 'Logga'))),
-
-      // kalender
-      h('div', null,
-        h('div', { className:'flex items-center justify-between mb-3' },
-          h('button', { type:'button', onClick:function(){ setOffset(offset-1); }, 'aria-label':'Föregående vecka', className:'px-4 py-1.5 rounded-full bg-white shadow-md font-bold' }, '‹'),
-          h('div', { className:'text-center' },
-            h('p', { className:'font-bold text-gray-800' }, 'Vecka ' + isoWeek(mon)),
-            h('p', { className:'text-xs text-gray-500' }, dm(mon) + ' till ' + dm(addDays(mon,6))),
-            offset !== 0 ? h('button', { type:'button', onClick:function(){ setOffset(0); }, className:'text-xs text-indigo-600 font-semibold mt-0.5' }, 'Till denna vecka') : null),
-          h('button', { type:'button', onClick:function(){ setOffset(offset+1); }, 'aria-label':'Nästa vecka', className:'px-4 py-1.5 rounded-full bg-white shadow-md font-bold' }, '›')),
-        h('ul', { className:'flex flex-col gap-2' }, calDays),
-        h('p', { className:'text-xs text-gray-500 mt-2' }, 'Gym ligger inlagt måndag och fredag, plus onsdag varannan vecka. Tryck på gymknappen för att byta typ (ben, överkropp, helkropp) eller ta bort det en enskild dag, och + Gym för att lägga till. Loggar du styrketräning under Träning räknas den också som gym.')),
 
       // veckogenomgång
       (function(){

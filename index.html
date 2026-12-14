@@ -136,10 +136,10 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v14/12 kl 12:05";</script>
+  <script>window.APP_VERSION = "v14/12 kl 12:30";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
-  <script src="yoga.js?v=2026121412"></script>
+  <script src="yoga.js?v=2026121413"></script>
 </head>
 <body>
 <div id="root"><div style="font-family:system-ui,sans-serif;max-width:520px;margin:80px auto;padding:0 16px;color:#2F2C28">
@@ -714,7 +714,8 @@ function WeightStepTracker() {
     showToast(cur === id ? 'Avbockat' : '🧘 Meditation loggad');
   };
   const yogaSwap = function(d, v) { setDayTag(d, 'yswap', v); };
-  const yogaProps = { onSwap: yogaSwap, dayLogs: dayLogs, onToggleMed: yogaMedToggle, ouraData: ouraData, workouts: workouts, gymPlan: gymPlan, setGymPlan: setGymPlan, onToggle: yogaToggle, onToggleGym: yogaToggleGym, onDelete: deleteWorkout, onImport: yogaImport, toast: showToast };
+  const yogaTagToggle = function(d, key) { var cur = dayLogs[d] && dayLogs[d][key]; setDayTag(d, key, cur ? '' : '1'); };
+  const yogaProps = { onToggleTag: yogaTagToggle, onSwap: yogaSwap, dayLogs: dayLogs, onToggleMed: yogaMedToggle, ouraData: ouraData, workouts: workouts, gymPlan: gymPlan, setGymPlan: setGymPlan, onToggle: yogaToggle, onToggleGym: yogaToggleGym, onDelete: deleteWorkout, onImport: yogaImport, toast: showToast };
   const editWorkout = function(w) {
     var nd = window.prompt('Minuter:', w.duration);
     if (nd === null) return;
