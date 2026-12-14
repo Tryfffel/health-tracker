@@ -136,7 +136,7 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v14/12 kl 07:40";</script>
+  <script>window.APP_VERSION = "v14/12 kl 11:00";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
   <script src="yoga.js?v=2026121006"></script>
@@ -533,6 +533,8 @@ function WeightStepTracker() {
   };
   useEffect(function() {
     if (loading) return;
+    if (window.__ouraAutoKord) return; // bara en gång per sidladdning, så sidan aldrig ritas om i loop
+    window.__ouraAutoKord = true;
     var lastSync = ouraLastSync ? new Date(ouraLastSync).getTime() : 0;
     var twoHoursAgo = Date.now() - 2 * 60 * 60 * 1000;
     if (lastSync < twoHoursAgo) {
