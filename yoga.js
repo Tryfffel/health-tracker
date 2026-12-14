@@ -646,7 +646,7 @@
           var gd = gymDone(k, wk);
           var visaByt = props.onSwap && !morningDone && !future || (props.onSwap && future);
           var oppet = openSwap === k;
-          return h('div', { key:k, style:{ display:'grid', gridTemplateColumns:'64px minmax(0,1fr)', gap:'16px', alignItems:'start', padding:'16px 12px', borderBottom: i < 6 ? '1px solid #EFEAE0' : 'none', background: isToday ? '#EEF3FA' : 'transparent', borderRadius: isToday ? '14px' : 0 } },
+          return h('div', { key:k, style:{ display:'grid', gridTemplateColumns:'46px minmax(0,1fr)', gap:'12px', alignItems:'start', padding:'16px 10px', borderBottom: i < 6 ? '1px solid #EFEAE0' : 'none', background: isToday ? '#EEF3FA' : 'transparent', borderRadius: isToday ? '14px' : 0 } },
             h('div', null, h('p', { style:{ margin:0, fontWeight:700 } }, DN[i].slice(0,3)), h('p', { style:{ margin:0, fontSize:'13px', color:GRA } }, d.getDate() + '/' + (d.getMonth()+1)), isToday ? h('p', { style:{ margin:'6px 0 0', fontSize:'12px', fontWeight:600, color:BLA } }, 'I dag') : null),
             h('div', null,
               h('div', { style:{ display:'flex', justifyContent:'space-between', gap:'12px', alignItems:'flex-start' } },
