@@ -41,7 +41,8 @@ const [oura, feed] = await Promise.all([load("oura-data.json"), load("widget.jso
 const now = new Date(), today = ymd(now);
 
 // Senaste Oura-raden och 30-dagarssnitt före den
-const rows = (oura || []).filter(r => r && r.date).sort((a, b) => b.date.localeCompare(a.date));
+// Synken lägger ibland in en tom rad för morgondagen, så hoppa över rader utan dagsform
+const rows = (oura || []).filter(r => r && r.date && r.dagsform_score != null).sort((a, b) => b.date.localeCompare(a.date));
 const o = rows[0] || null;
 const base = k => {
   const v = rows.slice(1, 31).map(r => r[k]).filter(x => x != null && !isNaN(x));
