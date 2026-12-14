@@ -137,7 +137,7 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v14/12 kl 14:30";</script>
+  <script>window.APP_VERSION = "v14/12 kl 14:45";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
   <script src="yoga.js?v=2026121415"></script>
@@ -2565,7 +2565,7 @@ function WeightStepTracker() {
       var fD = Object.keys(dayLogs).filter(function(k){ return dayLogs[k] && dayLogs[k].midja && dayLogs[k].hals; }).sort();
       var fettN = fD.length ? bodyFatPct(dayLogs[fD[fD.length-1]].midja, dayLogs[fD[fD.length-1]].hals, height) : null, fettF = fD.length ? bodyFatPct(dayLogs[fD[0]].midja, dayLogs[fD[0]].hals, height) : null;
       var senProv = checkups.slice().sort(function(a,b){ return b.date.localeCompare(a.date); })[0];
-      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '1080px', color: SVART } },
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '1080px', minWidth: 0, width: '100%', color: SVART } },
         sidhuvud((forsta ? 'Sedan ' + new Date(forsta + 'T12:00:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' }) : 'Kropp') + ' · ' + (sortedE.length + midD.length) + ' mätningar', rubrik, text),
         h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'flex-start' } },
           h('div', { style: Object.assign({ flex: '3 1 520px', minWidth: 0 }, kortS) },
@@ -2584,13 +2584,42 @@ function WeightStepTracker() {
               h('div', { style: { marginTop: '10px' } }, lankS(visaMattDetalj ? 'Dölj måtten i detalj' : 'Ändra mål och se alla mått', function(){ setVisaMattDetalj(!visaMattDetalj); }))) : null,
             fettN != null ? h('div', { style: kortS },
               etikS('Kroppsfett, uppskattat'),
-              h('p', { style: { margin: '8px 0 0', fontSize: '32px', fontWeight: 600 } }, nfS(fettN, 0), h('span', { style: { fontSize: '15px', color: GRA, fontWeight: 500 } }, ' %')),
+              h('p', { style: { margin: '8px 0 0', fontSize: '32px', fontWeight: 600 } }, nfS(fettN, 1), h('span', { style: { fontSize: '15px', color: GRA, fontWeight: 500 } }, ' %')),
               fettF != null && fD.length > 1 ? h('p', { style: { margin: '4px 0 0', fontSize: '13px', color: GRA } }, 'från ' + nfS(fettF) + ' % i ' + new Date(fD[0] + 'T12:00:00').toLocaleDateString('sv-SE', { month: 'long' })) : null,
               h('p', { style: { margin: '8px 0 0', fontSize: '12px', color: GRA } }, 'Räknat på midja, hals och längd.')) : null,
             senProv ? h('div', { style: kortS },
               etikS('Senaste provsvar · ' + (senProv.source || '') + ' ' + dmS(senProv.date)),
               senProv.notes ? h('p', { style: { margin: '8px 0 0', fontSize: '14px', lineHeight: 1.5, color: '#3D3A35' } }, senProv.notes.length > 160 ? senProv.notes.slice(0, 157) + '...' : senProv.notes) : null,
               h('div', { style: { marginTop: '10px' } }, lankS('Alla provsvar →', function(){ setView('checkups'); }))) : null)),
+        (function(){
+          var alla = Analytics.getMattMal ? Analytics.getMattMal(dayLogs, MKEYS, mattMal || Analytics.MATT_MAL || {}) : [];
+          var rader = [];
+          if (sortedE.length) rader.push({ namn: 'Vikt', enh: 'kg', start: sortedE[0].weight, nu: sortedE[sortedE.length-1].weight, mal: goalWeight || null, senast: sortedE[sortedE.length-1].date, n: sortedE.length, ner: true });
+          alla.forEach(function(g){ var nuK = new Date(g.nuT); rader.push({ namn: g.name, enh: 'cm', start: g.start, nu: g.nu, mal: g.mal, senast: nuK.getFullYear() + '-' + String(nuK.getMonth()+1).padStart(2,'0') + '-' + String(nuK.getDate()).padStart(2,'0'), n: g.n, ner: g.mal != null ? g.mal < g.start : g.key === 'midja', key: g.key }); });
+          if (fettN != null) rader.push({ namn: 'Kroppsfett', enh: '%', start: fettF, nu: fettN, mal: null, senast: fD[fD.length-1], n: fD.length, ner: true });
+          if (!rader.length) return null;
+          var th = { textAlign: 'left', fontSize: '12px', fontWeight: 600, color: GRA, padding: '0 10px 8px 0', whiteSpace: 'nowrap' };
+          var td = { padding: '11px 10px 11px 0', borderTop: '1px solid #EFEAE0', fontSize: '14px', whiteSpace: 'nowrap' };
+          return h('div', { style: Object.assign({ minWidth: 0, maxWidth: '100%', boxSizing: 'border-box' }, kortS) },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' } },
+              etikS('Alla mått'),
+              h('button', { type: 'button', onClick: function(){ setNewEntry(Object.assign({}, newEntry, { date: todayStr() })); setShowMatt(true); setView('add'); }, style: { padding: '9px 16px', borderRadius: '999px', border: 'none', background: SVART, color: '#FFF', fontWeight: 600, fontSize: '14px', cursor: 'pointer' } }, '+ Logga mått')),
+            h('div', { style: { overflowX: 'auto', maxWidth: '100%', WebkitOverflowScrolling: 'touch' } },
+              h('table', { style: { width: '100%', borderCollapse: 'collapse' } },
+                h('thead', null, h('tr', null, ['Mått','Start','Nu','Förändring','Mål','Senast'].map(function(c){ return h('th', { key: c, style: th }, c); }))),
+                h('tbody', null, rader.map(function(r){
+                  var df = r.nu - r.start, bra = r.ner ? df < 0 : df > 0, liten = Math.abs(df) < (r.enh === 'kg' ? 0.3 : 0.5);
+                  var klar = r.mal != null && (r.ner ? r.nu <= r.mal : r.nu >= r.mal);
+                  return h('tr', { key: r.namn },
+                    h('td', { style: Object.assign({}, td, { fontWeight: 600 }) }, r.namn),
+                    h('td', { style: Object.assign({}, td, { color: GRA }) }, nfS(r.start) + ' ' + r.enh),
+                    h('td', { style: Object.assign({}, td, { fontWeight: 600 }) }, nfS(r.nu) + ' ' + r.enh),
+                    h('td', { style: Object.assign({}, td, { fontWeight: 600, color: liten ? GRA : bra ? GRON : VARN }) }, liten ? '±0' : (df > 0 ? '+' : '−') + nfS(Math.abs(df)) + ' ' + r.enh),
+                    h('td', { style: Object.assign({}, td, { color: klar ? GRON : GRA }) }, r.mal == null ? '–' : (klar ? 'klart, ' : '') + nfS(r.mal) + ' ' + r.enh),
+                    h('td', { style: Object.assign({}, td, { color: GRA }) }, dmS(r.senast) + ' · ' + r.n + ' st'));
+                })))),
+            h('p', { style: { margin: '10px 0 0', fontSize: '12px', color: GRA } }, 'Grönt betyder rätt håll. Arm, lår och vad är muskelmått, så där är det bra om de håller sig. Mät på samma ställe varje söndag.'));
+        })(),
         visaMattDetalj ? (mattKort() || null) : null);
     };
     var nyInsikter = function(){
@@ -4888,7 +4917,7 @@ function WeightStepTracker() {
           h('div', { style: { marginTop: 'auto', paddingTop: '24px', display: 'flex', flexDirection: 'column', gap: '2px' } },
             MER.map(function(m){ var on = m[3]; return h('button', { key: m[0], onClick: m[2], style: { textAlign: 'left', padding: '8px 12px', border: 'none', borderRadius: '8px', background: on ? '#ECE6DA' : 'transparent', color: on ? '#1F1D1A' : '#6B665E', fontSize: '14px', fontWeight: on ? 600 : 400, cursor: 'pointer' } }, m[1]); })))
       ),
-      h('main', { className: 'flex-1 md:ml-56 p-4 md:p-8 min-h-screen', style: { paddingBottom: '96px' } },
+      h('main', { className: 'flex-1 min-w-0 md:ml-56 p-4 md:p-8 min-h-screen', style: { paddingBottom: '96px' } },
         h('div', { className: 'max-w-screen-2xl mx-auto' },
           (function(){ var g = HUVUD.find(function(x){ return x.id === aktivGrupp; }); if (!g || g.views.length < 2) return null;
             return h('div', { role: 'tablist', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '20px' } }, g.views.map(function(v){ var on = view === v;
