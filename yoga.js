@@ -483,7 +483,8 @@
     items.push({ key:'med', lbl:'Efter yogan · ' + MED[mp.id].m + ' min meditation', name:MED[mp.id].n, href:Y(mp.id), done:!!mp.done, toggle:function(){ props.onToggleMed(k, mp.id); } });
     if (p.lunch) items.push({ key:'l', lbl:'Lunch · ' + P[p.lunch.id].m + ' min', name:P[p.lunch.id].n, href:Y(p.lunch.id), done:has(wk,k,p.lunch.id), toggle:function(){ props.onToggle(k, p.lunch.id); } });
     if (p.evening) items.push({ key:'e', lbl:'Kväll · ' + P[p.evening.id].m + ' min', name:P[p.evening.id].n + (p.evening.id === 'legs-wall' ? ' + meditation' : ''), why:(p.evening.why || '').split('. ')[0] + '.', href:Y(p.evening.id), done:has(wk,k,p.evening.id) || has(wk,k,EVENING_ALT), toggle:function(){ props.onToggle(k, p.evening.id); } });
-    var klara = items.filter(function(x){ return x.done; }).length;
+    var gdn = p.gym && gymDone(k, wk);
+    var klara = items.filter(function(x){ return x.done; }).length + (gdn ? 1 : 0);
     var kort = { background:'#FFFFFF', borderRadius:'20px', padding:'20px 24px', boxShadow:'0 0 0 1px #ECE4D8' };
     var chip = function(txt, on, onClick){ return h('button', { type:'button', onClick:onClick, 'aria-pressed':on, style:{ padding:'8px 14px', borderRadius:'999px', border:'1px solid ' + (on ? SVART : '#DDD5C7'), background:on ? SVART : '#FFF', color:on ? '#FFF' : '#3D3A35', fontSize:'13px', fontWeight:500, cursor:'pointer' } }, txt); };
     var visaByt = props.onSwap && !yogaOf(wk).some(function(w){ return w.date === k && !isEve(w.yoga); });
@@ -491,7 +492,7 @@
       h('div', { style:{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'12px', marginBottom:'4px' } },
         h('div', null,
           h('p', { style:{ margin:0, fontSize:'12px', fontWeight:600, letterSpacing:'.06em', textTransform:'uppercase', color:GRA } }, 'Dagens plan'),
-          h('p', { style:{ margin:'2px 0 0', fontSize:'13px', color:GRA } }, klara + ' av ' + items.length + ' klara')),
+          h('p', { style:{ margin:'2px 0 0', fontSize:'13px', color:GRA } }, klara + ' av ' + (items.length + (p.gym ? 1 : 0)) + ' klara')),
         h('button', { type:'button', onClick:props.onOpen, style:{ padding:'8px 14px', borderRadius:'999px', border:'1px solid #DDD5C7', background:'#FFF', color:BLA, fontWeight:600, fontSize:'13px', cursor:'pointer' } }, 'Kalender →')),
       h('ul', { style:{ listStyle:'none', margin:0, padding:0 } },
         items.map(function(it, i){
@@ -505,9 +506,11 @@
               (!it.done && it.why) ? h('p', { style:{ margin:'4px 0 0', fontSize:'13px', lineHeight:1.45, color:GRA } }, it.why) : null),
             (!it.done && it.href) ? h('a', { href:it.href, target:'_blank', rel:'noopener', style:{ padding:'10px 18px', borderRadius:'999px', background:SVART, color:'#FFF', textDecoration:'none', fontWeight:600, fontSize:'14px', whiteSpace:'nowrap' } }, it.href.indexOf('youtube.com') < 0 ? 'SATS ↗' : 'Starta') : null);
         }),
-        p.gym ? h('li', { key:'g', style:{ display:'flex', alignItems:'center', gap:'14px', padding:'14px 0 4px' } },
-          h('span', { 'aria-hidden':'true', style:{ width:'28px', height:'28px', borderRadius:'50%', flexShrink:0, display:'grid', placeItems:'center', fontSize:'15px', background: gymDone(k, wk) ? BLA : '#F3EEE6', color: gymDone(k, wk) ? '#FFF' : GRA } }, gymDone(k, wk) ? '✓' : ''),
-          h('div', null, h('p', { style:{ margin:0, fontSize:'13px', color:GRA } }, 'Gym i dag'), h('p', { style:{ margin:'2px 0 0', fontWeight:600, fontSize:'16px', color:SVART } }, GYM[p.gym]))) : null),
+        p.gym ? (function(){ var gd = gymDone(k, wk); return h('li', { key:'g', style:{ display:'flex', alignItems:'center', gap:'14px', padding:'14px 0 4px' } },
+          h('button', { type:'button', onClick:function(){ props.onToggleGym && props.onToggleGym(k, p.gym); }, 'aria-pressed':gd, 'aria-label':(gd ? 'Ta bort bocken för gympasset' : 'Bocka av gympasset'),
+            style:{ width:'28px', height:'28px', borderRadius:'50%', flexShrink:0, cursor:'pointer', display:'grid', placeItems:'center', fontSize:'15px', padding:0, border: gd ? 'none' : '2px solid #B8B0A2', background: gd ? BLA : '#FFF', color:'#FFF' } }, gd ? '✓' : ''),
+          h('div', null, h('p', { style:{ margin:0, fontSize:'13px', color:GRA } }, 'Gym i dag'), h('p', { style:{ margin:'2px 0 0', fontWeight:600, fontSize:'16px', color: gd ? GRA : SVART, textDecoration: gd ? 'line-through' : 'none' } }, GYM[p.gym])))
+        ; })() : null),
       visaByt ? h('div', { style:{ display:'flex', gap:'8px', flexWrap:'wrap', marginTop:'12px', alignItems:'center' } },
         SWAPS.map(function(x){
           var v = x[0], byNight = v === 'lugn' && p.auto, on = p.swap === v || byNight;

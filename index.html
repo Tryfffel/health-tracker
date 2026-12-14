@@ -136,10 +136,10 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v14/12 kl 11:30";</script>
+  <script>window.APP_VERSION = "v14/12 kl 11:45";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
-  <script src="yoga.js?v=2026121411"></script>
+  <script src="yoga.js?v=2026121412"></script>
 </head>
 <body>
 <div id="root"><div style="font-family:system-ui,sans-serif;max-width:520px;margin:80px auto;padding:0 16px;color:#2F2C28">
@@ -1420,7 +1420,7 @@ function WeightStepTracker() {
       // kroppsbatteri + dagens plan
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'flex-start' } },
         h('div', { style: { flex: '2 1 460px', minWidth: 0 } },
-          window.Yoga ? h(window.Yoga.Today, { workouts: workouts, gymPlan: gymPlan, ouraData: ouraData, dayLogs: dayLogs, onSwap: yogaSwap, onToggleMed: yogaMedToggle, onToggle: yogaToggle, onOpen: function(){ setView('yoga'); } }) : null),
+          window.Yoga ? h(window.Yoga.Today, { workouts: workouts, gymPlan: gymPlan, ouraData: ouraData, dayLogs: dayLogs, onSwap: yogaSwap, onToggleMed: yogaMedToggle, onToggle: yogaToggle, onToggleGym: yogaToggleGym, onOpen: function(){ setView('yoga'); } }) : null),
         (function(){
           var bbv = bodyBattery && bodyBattery.today != null ? bodyBattery.today : null;
           if (bbv == null) return batteryCard ? h('div', { style: { flex: '1 1 300px', minWidth: 0 } }, batteryCard) : null;
