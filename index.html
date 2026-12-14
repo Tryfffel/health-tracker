@@ -136,7 +136,7 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v14/12 kl 11:45";</script>
+  <script>window.APP_VERSION = "v14/12 kl 12:05";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
   <script src="yoga.js?v=2026121412"></script>
@@ -1251,7 +1251,7 @@ function WeightStepTracker() {
       return h('div', { className: 'bg-white rounded-2xl shadow-md mb-4 p-5 border-t-4', style: { borderTopColor: ramF } },
         h('div', { className: 'flex items-center gap-5 flex-wrap' },
           hasBb ? h('div', { className: 'text-center' },
-            h('p', { className: 'text-xs text-gray-400 mb-0.5' }, '🔋 Kroppsbatteriet'),
+            h('p', { className: 'text-xs text-gray-400 mb-0.5' }, 'Avvikelse från ditt snitt'),
             h('p', { className: 'text-4xl font-black', style: { color: col(bb.today) } }, bb.today + '%')
           ) : null,
           dagensForm ? h('div', { className: 'flex-1 min-w-[220px]' },
@@ -1422,22 +1422,22 @@ function WeightStepTracker() {
         h('div', { style: { flex: '2 1 460px', minWidth: 0 } },
           window.Yoga ? h(window.Yoga.Today, { workouts: workouts, gymPlan: gymPlan, ouraData: ouraData, dayLogs: dayLogs, onSwap: yogaSwap, onToggleMed: yogaMedToggle, onToggle: yogaToggle, onToggleGym: yogaToggleGym, onOpen: function(){ setView('yoga'); } }) : null),
         (function(){
-          var bbv = bodyBattery && bodyBattery.today != null ? bodyBattery.today : null;
+          var bbv = dagensForm ? dagensForm.score : (bodyBattery && bodyBattery.today != null ? bodyBattery.today : null);
           if (bbv == null) return batteryCard ? h('div', { style: { flex: '1 1 300px', minWidth: 0 } }, batteryCard) : null;
           var C = 2 * Math.PI * 72, dash = Math.round(C * Math.max(0, Math.min(100, bbv)) / 100);
-          var ringCol = bbv >= 45 ? BLA : VARN;
+          var ringCol = bbv >= 75 ? BLA : bbv >= 60 ? '#C98E1E' : VARN;
           var ra = dagensForm ? (dagensForm.level === 'green' ? 'Bra dag för ett tuffare pass.' : dagensForm.level === 'yellow' ? 'Ett normalt pass funkar bra.' : 'Ett lugnt pass passar bra.') : '';
           var rtxt = (dagensForm && dagensForm.sleep != null ? 'Sömn ' + dagensForm.sleep + '. ' : '') + ra;
           return h('div', { style: { flex: '1 1 280px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '12px' } },
             h('div', { style: Object.assign({}, kortStil, { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '24px' }) },
-              h('div', { style: { alignSelf: 'flex-start' } }, etikett('Kroppsbatteri')),
-              h('svg', { role: 'img', 'aria-label': 'Kroppsbatteri ' + bbv + ' procent', width: 170, height: 170, viewBox: '0 0 170 170' },
+              h('div', { style: { alignSelf: 'flex-start' } }, etikett('Dagsform (Oura)')),
+              h('svg', { role: 'img', 'aria-label': 'Dagsform ' + bbv + ' procent', width: 170, height: 170, viewBox: '0 0 170 170' },
                 h('circle', { cx: 85, cy: 85, r: 72, fill: 'none', stroke: '#ECE6DA', strokeWidth: 14 }),
                 h('circle', { cx: 85, cy: 85, r: 72, fill: 'none', stroke: ringCol, strokeWidth: 14, strokeLinecap: 'round', strokeDasharray: dash + ' ' + Math.round(C), transform: 'rotate(-90 85 85)' }),
                 h('text', { x: 85, y: 92, textAnchor: 'middle', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: 40, fill: BLACK }, String(bbv)),
                 h('text', { x: 85, y: 116, textAnchor: 'middle', fontFamily: 'Inter, sans-serif', fontSize: 13, fill: GRA }, 'av 100')),
               h('p', { style: { margin: 0, fontSize: '15px', lineHeight: 1.45, textAlign: 'center', color: '#3D3A35' } }, rtxt),
-              batteryCard ? h('button', { onClick: function(){ setBbOpen(!bbOpen); }, style: { border: 'none', background: 'none', color: BLA, fontWeight: 600, fontSize: '13px', cursor: 'pointer', padding: 0 } }, bbOpen ? 'Dölj detaljer' : 'Visa 14 dagar och detaljer') : null),
+              batteryCard ? h('button', { onClick: function(){ setBbOpen(!bbOpen); }, style: { border: 'none', background: 'none', color: BLA, fontWeight: 600, fontSize: '13px', cursor: 'pointer', padding: 0 } }, bbOpen ? 'Dölj detaljer' : 'Visa avvikelse från ditt snitt') : null),
             (bbOpen && batteryCard) ? batteryCard : null);
         })()),
       // nyckeltal
