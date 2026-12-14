@@ -476,30 +476,45 @@
     var wk = props.workouts || [], t = todayD(), k = ymd(t);
     var ctx = { oura: props.ouraData, dayLogs: props.dayLogs };
     var p = asDone(plan(t, props.gymPlan, wk, ctx), wk);
-    var row = function(lbl, it, warm){
-      return h('div', { className:'flex items-center justify-between gap-3 flex-wrap py-2' },
-        h('div', { className:'min-w-0' },
-          h('p', { className:'text-xs font-bold uppercase tracking-wider ' + (warm ? 'text-orange-600' : 'text-gray-400') }, lbl),
-          h('p', { className:'font-semibold text-gray-800' }, P[it.id].m + ' min ' + P[it.id].n),
-          h('p', { className:'text-xs text-gray-500' }, it.why)),
-        h('div', { className:'flex gap-2' }, btnPlay(Y(it.id), warm), btnDone(has(wk,k,it.id), function(){ props.onToggle(k, it.id); })));
-    };
-    return h('div', { className: card + ' p-5 mb-5' },
-      h('div', { className:'flex items-center justify-between mb-1' },
-        h('h2', { className:'text-lg font-bold text-gray-800' }, '🧘 Dagens yoga'),
-        h('button', { type:'button', onClick:props.onOpen, className:'text-xs font-bold px-3 py-1.5 rounded-lg border border-indigo-200 text-indigo-700 bg-white' }, 'Kalender →')),
-      h('div', { className:'divide-y divide-gray-100' },
-        row('Morgon', p.morning, false),
-        swapChips(p, k, wk, props.onSwap),
-        (function(){ var mp = medPlan(t, props.ouraData, props.dayLogs); return h('div', { className:'flex items-center justify-between gap-3 flex-wrap py-2' },
-          h('div', { className:'min-w-0' },
-            h('p', { className:'text-xs font-bold uppercase tracking-wider text-teal-600' }, 'Meditation efter yogan'),
-            h('p', { className:'font-semibold text-gray-800' }, MED[mp.id].m + ' min ' + MED[mp.id].n),
-            h('p', { className:'text-xs text-gray-500' }, mp.why)),
-          h('div', { className:'flex gap-2' }, h('a', { href:Y(mp.id), target:'_blank', rel:'noopener', className:'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold text-white whitespace-nowrap bg-teal-600 hover:bg-teal-700' }, '▶ Starta'), btnDone(mp.done, function(){ props.onToggleMed(k, mp.id); }))); })(),
-        p.lunch ? row('Lunch', p.lunch, true) : null,
-        p.evening ? row('Kväll', p.evening, false) : null,
-        p.gym ? h('p', { className:'text-sm text-gray-600 pt-2' }, '🏋 Gym i dag: ' + GYM[p.gym] + (gymDone(k, wk) ? ' · gjort' : '')) : null));
+    var mp = medPlan(t, props.ouraData, props.dayLogs);
+    var GRA = '#6B665E', BLA = '#2B5C9E', SVART = '#1F1D1A';
+    var items = [];
+    items.push({ key:'m', lbl:'Morgon · ' + P[p.morning.id].m + ' min yoga', name:P[p.morning.id].n, href:Y(p.morning.id), done:has(wk,k,p.morning.id), toggle:function(){ props.onToggle(k, p.morning.id); } });
+    items.push({ key:'med', lbl:'Efter yogan · ' + MED[mp.id].m + ' min meditation', name:MED[mp.id].n, href:Y(mp.id), done:!!mp.done, toggle:function(){ props.onToggleMed(k, mp.id); } });
+    if (p.lunch) items.push({ key:'l', lbl:'Lunch · ' + P[p.lunch.id].m + ' min', name:P[p.lunch.id].n, href:Y(p.lunch.id), done:has(wk,k,p.lunch.id), toggle:function(){ props.onToggle(k, p.lunch.id); } });
+    if (p.evening) items.push({ key:'e', lbl:'Kväll · ' + P[p.evening.id].m + ' min', name:P[p.evening.id].n + (p.evening.id === 'legs-wall' ? ' + meditation' : ''), why:(p.evening.why || '').split('. ')[0] + '.', href:Y(p.evening.id), done:has(wk,k,p.evening.id) || has(wk,k,EVENING_ALT), toggle:function(){ props.onToggle(k, p.evening.id); } });
+    var klara = items.filter(function(x){ return x.done; }).length;
+    var kort = { background:'#FFFFFF', borderRadius:'20px', padding:'20px 24px', boxShadow:'0 0 0 1px #ECE4D8' };
+    var chip = function(txt, on, onClick){ return h('button', { type:'button', onClick:onClick, 'aria-pressed':on, style:{ padding:'8px 14px', borderRadius:'999px', border:'1px solid ' + (on ? SVART : '#DDD5C7'), background:on ? SVART : '#FFF', color:on ? '#FFF' : '#3D3A35', fontSize:'13px', fontWeight:500, cursor:'pointer' } }, txt); };
+    var visaByt = props.onSwap && !yogaOf(wk).some(function(w){ return w.date === k && !isEve(w.yoga); });
+    return h('div', { style:kort },
+      h('div', { style:{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'12px', marginBottom:'4px' } },
+        h('div', null,
+          h('p', { style:{ margin:0, fontSize:'12px', fontWeight:600, letterSpacing:'.06em', textTransform:'uppercase', color:GRA } }, 'Dagens plan'),
+          h('p', { style:{ margin:'2px 0 0', fontSize:'13px', color:GRA } }, klara + ' av ' + items.length + ' klara')),
+        h('button', { type:'button', onClick:props.onOpen, style:{ padding:'8px 14px', borderRadius:'999px', border:'1px solid #DDD5C7', background:'#FFF', color:BLA, fontWeight:600, fontSize:'13px', cursor:'pointer' } }, 'Kalender →')),
+      h('ul', { style:{ listStyle:'none', margin:0, padding:0 } },
+        items.map(function(it, i){
+          return h('li', { key:it.key, style:{ display:'flex', alignItems:'center', gap:'14px', padding:'14px 0', borderBottom: i < items.length - 1 || p.gym ? '1px solid #EFEAE0' : 'none' } },
+            h('button', { type:'button', onClick:it.toggle, 'aria-pressed':it.done, 'aria-label':(it.done ? 'Ta bort bocken för ' : 'Bocka av ') + it.name,
+              style:{ width:'28px', height:'28px', borderRadius:'50%', flexShrink:0, cursor:'pointer', display:'grid', placeItems:'center', fontSize:'15px', padding:0,
+                border: it.done ? 'none' : '2px solid #B8B0A2', background: it.done ? BLA : '#FFF', color:'#FFF' } }, it.done ? '✓' : ''),
+            h('div', { style:{ flex:1, minWidth:0 } },
+              h('p', { style:{ margin:0, fontSize:'13px', color:GRA } }, it.lbl),
+              h('p', { style:{ margin:'2px 0 0', fontWeight:600, fontSize:'16px', color: it.done ? GRA : SVART, textDecoration: it.done ? 'line-through' : 'none' } }, it.name),
+              (!it.done && it.why) ? h('p', { style:{ margin:'4px 0 0', fontSize:'13px', lineHeight:1.45, color:GRA } }, it.why) : null),
+            (!it.done && it.href) ? h('a', { href:it.href, target:'_blank', rel:'noopener', style:{ padding:'10px 18px', borderRadius:'999px', background:SVART, color:'#FFF', textDecoration:'none', fontWeight:600, fontSize:'14px', whiteSpace:'nowrap' } }, it.href.indexOf('youtube.com') < 0 ? 'SATS ↗' : 'Starta') : null);
+        }),
+        p.gym ? h('li', { key:'g', style:{ display:'flex', alignItems:'center', gap:'14px', padding:'14px 0 4px' } },
+          h('span', { 'aria-hidden':'true', style:{ width:'28px', height:'28px', borderRadius:'50%', flexShrink:0, display:'grid', placeItems:'center', fontSize:'15px', background: gymDone(k, wk) ? BLA : '#F3EEE6', color: gymDone(k, wk) ? '#FFF' : GRA } }, gymDone(k, wk) ? '✓' : ''),
+          h('div', null, h('p', { style:{ margin:0, fontSize:'13px', color:GRA } }, 'Gym i dag'), h('p', { style:{ margin:'2px 0 0', fontWeight:600, fontSize:'16px', color:SVART } }, GYM[p.gym]))) : null),
+      visaByt ? h('div', { style:{ display:'flex', gap:'8px', flexWrap:'wrap', marginTop:'12px', alignItems:'center' } },
+        SWAPS.map(function(x){
+          var v = x[0], byNight = v === 'lugn' && p.auto, on = p.swap === v || byNight;
+          return chip(x[1], on, function(){ props.onSwap(k, on ? (byNight ? 'plan' : '') : v); });
+        }),
+        chip('Annat pass', false, props.onOpen),
+        p.auto ? h('button', { type:'button', onClick:function(){ props.onSwap(k, 'plan'); }, style:{ border:'none', background:'none', color:BLA, fontWeight:600, fontSize:'13px', textDecoration:'underline', cursor:'pointer' } }, 'Kör planens pass ändå') : null) : null);
   }
 
   // ── Vyn ──

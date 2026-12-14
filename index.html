@@ -136,10 +136,10 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v14/12 kl 11:00";</script>
+  <script>window.APP_VERSION = "v14/12 kl 11:30";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
-  <script src="yoga.js?v=2026121006"></script>
+  <script src="yoga.js?v=2026121411"></script>
 </head>
 <body>
 <div id="root"><div style="font-family:system-ui,sans-serif;max-width:520px;margin:80px auto;padding:0 16px;color:#2F2C28">
@@ -336,6 +336,7 @@ function WeightStepTracker() {
   const [selectedDay, setSelectedDay] = useState(null);
   const [compareWeeks, setCompareWeeks] = useState(4);
   const [bbDay, setBbDay] = useState(null);
+  const [bbOpen, setBbOpen] = useState(false);
   const WEEKDAY_NAMES = ['söndag','måndag','tisdag','onsdag','torsdag','fredag','lördag'];
   const MOOD_EMOJIS = ['😞','😕','😐','🙂','😄'];
   const MOOD_LABELS = ['Tungt','Sådär','Ok','Bra','Toppen'];
@@ -1420,7 +1421,25 @@ function WeightStepTracker() {
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'flex-start' } },
         h('div', { style: { flex: '2 1 460px', minWidth: 0 } },
           window.Yoga ? h(window.Yoga.Today, { workouts: workouts, gymPlan: gymPlan, ouraData: ouraData, dayLogs: dayLogs, onSwap: yogaSwap, onToggleMed: yogaMedToggle, onToggle: yogaToggle, onOpen: function(){ setView('yoga'); } }) : null),
-        batteryCard ? h('div', { style: { flex: '1 1 300px', minWidth: 0 } }, batteryCard) : null),
+        (function(){
+          var bbv = bodyBattery && bodyBattery.today != null ? bodyBattery.today : null;
+          if (bbv == null) return batteryCard ? h('div', { style: { flex: '1 1 300px', minWidth: 0 } }, batteryCard) : null;
+          var C = 2 * Math.PI * 72, dash = Math.round(C * Math.max(0, Math.min(100, bbv)) / 100);
+          var ringCol = bbv >= 45 ? BLA : VARN;
+          var ra = dagensForm ? (dagensForm.level === 'green' ? 'Bra dag för ett tuffare pass.' : dagensForm.level === 'yellow' ? 'Ett normalt pass funkar bra.' : 'Ett lugnt pass passar bra.') : '';
+          var rtxt = (dagensForm && dagensForm.sleep != null ? 'Sömn ' + dagensForm.sleep + '. ' : '') + ra;
+          return h('div', { style: { flex: '1 1 280px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '12px' } },
+            h('div', { style: Object.assign({}, kortStil, { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '24px' }) },
+              h('div', { style: { alignSelf: 'flex-start' } }, etikett('Kroppsbatteri')),
+              h('svg', { role: 'img', 'aria-label': 'Kroppsbatteri ' + bbv + ' procent', width: 170, height: 170, viewBox: '0 0 170 170' },
+                h('circle', { cx: 85, cy: 85, r: 72, fill: 'none', stroke: '#ECE6DA', strokeWidth: 14 }),
+                h('circle', { cx: 85, cy: 85, r: 72, fill: 'none', stroke: ringCol, strokeWidth: 14, strokeLinecap: 'round', strokeDasharray: dash + ' ' + Math.round(C), transform: 'rotate(-90 85 85)' }),
+                h('text', { x: 85, y: 92, textAnchor: 'middle', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: 40, fill: BLACK }, String(bbv)),
+                h('text', { x: 85, y: 116, textAnchor: 'middle', fontFamily: 'Inter, sans-serif', fontSize: 13, fill: GRA }, 'av 100')),
+              h('p', { style: { margin: 0, fontSize: '15px', lineHeight: 1.45, textAlign: 'center', color: '#3D3A35' } }, rtxt),
+              batteryCard ? h('button', { onClick: function(){ setBbOpen(!bbOpen); }, style: { border: 'none', background: 'none', color: BLA, fontWeight: 600, fontSize: '13px', cursor: 'pointer', padding: 0 } }, bbOpen ? 'Dölj detaljer' : 'Visa 14 dagar och detaljer') : null),
+            (bbOpen && batteryCard) ? batteryCard : null);
+        })()),
       // nyckeltal
       tiles.length ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' } }, tiles) : null,
       // veckan + insikt
@@ -4672,7 +4691,7 @@ function WeightStepTracker() {
     renderDayModal(),
     // ── Meny (2026-12-14): fyra huvudval, Logga, och resten längst ner ──
     h('div', { className: 'bara-mobil', style: { background: '#F7F1E8', padding: '14px 16px 6px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', borderBottom: '1px solid #ECE4D8' } },
-      h('p', { style: { margin: 0, fontFamily: "'Instrument Serif', Georgia, serif", fontSize: '26px', color: '#1F1D1A' } }, 'Hälsodagbok'),
+      h('p', { style: { margin: 0, fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700, letterSpacing: '-0.02em', fontSize: '20px', color: '#1F1D1A' } }, 'Hälsodagbok'),
       h('div', { style: { display: 'flex', gap: '12px', fontSize: '13px' } },
         MER.map(function(m){ return h('button', { key: m[0], onClick: m[2], style: { border: 'none', background: 'none', padding: '6px 0', color: '#6B665E', fontWeight: 500 } }, m[1]); }))),
     h('nav', { 'aria-label': 'Huvudmeny', className: 'bara-mobil', style: { position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 30, height: '76px', background: '#FFFFFF', borderTop: '1px solid #E7E1D6', display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', alignItems: 'center', textAlign: 'center' } },
@@ -4682,7 +4701,7 @@ function WeightStepTracker() {
     h('div', { className: 'flex' },
       h('aside', { className: 'hidden md:flex flex-col fixed left-0 top-0 h-full w-56 z-10 overflow-y-auto', style: { background: '#F7F1E8', borderRight: '1px solid #ECE4D8' } },
         h('div', { style: { padding: '24px 14px', display: 'flex', flexDirection: 'column', gap: '4px', minHeight: '100%', boxSizing: 'border-box' } },
-          h('p', { style: { margin: '0 0 2px 10px', fontFamily: "'Instrument Serif', Georgia, serif", fontSize: '28px', lineHeight: 1, color: '#1F1D1A' } }, 'Hälsodagbok'),
+          h('p', { style: { margin: '0 0 2px 10px', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700, letterSpacing: '-0.02em', fontSize: '20px', lineHeight: 1.2, color: '#1F1D1A' } }, 'Hälsodagbok'),
           h('p', { style: { margin: '0 0 18px 10px', fontSize: '12px', color: '#8E887E' } }, window.APP_VERSION || ''),
           HUVUD.map(function(g){
             var on = aktivGrupp === g.id;
