@@ -136,10 +136,10 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v14/12 kl 12:30";</script>
+  <script>window.APP_VERSION = "v14/12 kl 13:00";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
-  <script src="yoga.js?v=2026121413"></script>
+  <script src="yoga.js?v=2026121414"></script>
 </head>
 <body>
 <div id="root"><div style="font-family:system-ui,sans-serif;max-width:520px;margin:80px auto;padding:0 16px;color:#2F2C28">
@@ -4647,7 +4647,7 @@ function WeightStepTracker() {
     { id: 'kropp', label: 'Kropp', views: ['wegovy', 'checkups'], ikon: 'M4 20V11M10 20V5M16 20v-6M2 20h20' },
     { id: 'insikt', label: 'Insikter', views: ['insights', 'oura'], ikon: 'M3 12h4l3-7 4 14 3-7h4' }
   ];
-  var VYNAMN = { overview: 'Idag', yoga: 'Yoga och kalender', workouts: 'Träning', wegovy: 'Vikt och Wegovy', checkups: 'Provsvar', insights: 'Trender och mått', oura: 'Oura' };
+  var VYNAMN = { overview: 'Idag', yoga: 'Veckoplan', workouts: 'Träningskalender', wegovy: 'Vikt och Wegovy', checkups: 'Provsvar', insights: 'Trender och mått', oura: 'Oura' };
   var aktivGrupp = (HUVUD.find(function(g){ return g.views.indexOf(view) >= 0; }) || {}).id || null;
   var MER = [
     ['history', 'Historik', function(){ setView('history'); }, view === 'history'],
