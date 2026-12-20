@@ -144,8 +144,9 @@
       return calm(id) ? 'HvluUhDizIY' : P[id].c === 'styrka' ? 'EpRxH1v-nqc' : 'poZBpvLTHNw';
     }
     if (kind === 'tuff') {
-      if (weekend) return id === 'EpRxH1v-nqc' ? 'iYS1P-ZjNsA' : 'EpRxH1v-nqc';
-      return P[id].c === 'styrka' ? '0fPk-UzQWOs' : 'iYS1P-ZjNsA';
+      // Power Yoga, Full Body är förstahandsvalet (Davids val 20/12), även på helgen
+      if (id !== 'iYS1P-ZjNsA') return 'iYS1P-ZjNsA';
+      return weekend ? 'EpRxH1v-nqc' : '0fPk-UzQWOs';
     }
     return id;
   };
