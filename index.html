@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.48.0/dist/tabler-icons.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script>
   // ── Designtema "Ring" (tonen från ouraring.com) ──────────────────────────
   // Hela temat ligger HÄR: Tailwinds färgskalor mappas om så att alla
@@ -44,62 +44,18 @@
   } } };
   </script>
   <style id="tema">
-    /* Glastema (2026-12-21), efter Tarins "Glass": eget foto under en mörk slöja, mörka frostade kort, vit text */
-    .tema-glas.tema-glas.tema-glas { background: transparent !important; color: #fff; }
-    html:has(.tema-glas) body, html:has(.tema-glas) { background: #0E141C !important; }
-    .glas-bg { position: fixed; inset: -2%; z-index: 0; pointer-events: none; background: #0E141C url(bg-glas.jpg) center / cover no-repeat; transform: translate(var(--gx, 0px), var(--gy, 0px)) scale(1); animation: glasZoom 50s ease-in-out infinite alternate; }
-    .glas-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,13,20,.45), rgba(8,13,20,.30) 35%, rgba(8,13,20,.45)); }
-    @keyframes glasZoom { to { transform: translate(var(--gx, 0px), var(--gy, 0px)) scale(1.08); } }
-    .tema-glas > .flex, .tema-glas > .bara-mobil, .tema-glas > nav { position: relative; z-index: 1; }
-    .tema-glas > nav.bara-mobil { position: fixed; z-index: 30; }
-    /* kort */
-    .tema-glas [style*="border-radius: 20px"][style*="background: rgb(255, 255, 255)"], .tema-glas [style*="border-radius: 16px"][style*="background: rgb(255, 255, 255)"], .tema-glas [style*="border-radius: 20px"][style*="background: rgb(31, 29, 26)"], .tema-glas .bg-white.rounded-xl, .tema-glas .bg-white.rounded-2xl {
-      background: rgba(20,23,26,.36) !important; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 10px 30px rgba(0,0,0,.18) !important; border-radius: 28px !important; }
-    .tema-glas aside, .tema-glas .bara-mobil[style*="background: rgb(247, 241, 232)"], .tema-glas nav[aria-label="Huvudmeny"] { background: rgba(14,18,24,.42) !important; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-color: rgba(255,255,255,.14) !important; }
-    /* ytor inne i korten, knappar och fält */
-    .tema-glas [style*="background: rgb(255, 255, 255)"], .tema-glas .bg-white, .tema-glas input, .tema-glas select, .tema-glas textarea { background: rgba(255,255,255,.10) !important; color: #fff !important; }
-    .tema-glas [style*="background: rgb(247, 243, 236)"], .tema-glas [style*="background: rgb(250, 248, 244)"], .tema-glas [style*="background: rgb(243, 238, 230)"], .tema-glas [style*="background: rgb(244, 248, 253)"], .tema-glas [style*="background: rgb(238, 243, 250)"], .tema-glas [style*="background: rgb(236, 230, 218)"] { background: rgba(255,255,255,.08) !important; }
-    .tema-glas [style*="background: rgba(31, 29, 26, 0.08)"], .tema-glas [style*="background: rgba(31, 29, 26, 0.07)"] { background: rgba(255,255,255,.14) !important; }
-    .tema-glas [style*="background: rgba(31, 29, 26, 0.03)"] { background: rgba(255,255,255,.05) !important; }
-    /* svarta knappar och aktiva val blir vita med mörk text */
-    .tema-glas button[style*="background: rgb(31, 29, 26)"], .tema-glas a[style*="background: rgb(31, 29, 26)"] { background: #FFFFFF !important; color: #161616 !important; border-color: #FFFFFF !important; }
-    .tema-glas span[style*="background: rgb(31, 29, 26)"] { background: rgba(255,255,255,.9) !important; color: #161616 !important; }
-    /* text */
-    .tema-glas [style*="color: rgb(31, 29, 26)"], .tema-glas [style*="color: rgb(61, 58, 53)"], .tema-glas [style*="color: rgb(47, 44, 40)"], .tema-glas .text-gray-800, .tema-glas .text-gray-900, .tema-glas .text-gray-700, .tema-glas h1, .tema-glas h2, .tema-glas h3 { color: #FFFFFF !important; }
-    .tema-glas [style*="color: rgb(107, 102, 94)"], .tema-glas [style*="color: rgb(142, 136, 126)"], .tema-glas .text-gray-400, .tema-glas .text-gray-500, .tema-glas .text-gray-600 { color: rgba(255,255,255,.68) !important; }
-    .tema-glas [style*="color: rgb(43, 92, 158)"], .tema-glas .text-indigo-600, .tema-glas .text-indigo-700 { color: #9DB8FF !important; }
-    .tema-glas [style*="color: rgb(62, 138, 94)"] { color: #6FE09A !important; }
-    .tema-glas [style*="color: rgb(47, 143, 131)"] { color: #7FE0D2 !important; }
-    .tema-glas [style*="color: rgb(122, 92, 158)"] { color: #CDB6F5 !important; }
-    .tema-glas [style*="color: rgb(201, 119, 47)"] { color: #FFC08A !important; }
-    .tema-glas [style*="color: rgb(181, 83, 42)"] { color: #FF9B78 !important; }
-    .tema-glas [style*="background: rgb(43, 92, 158)"] { background: #6B93FF !important; }
-    .tema-glas button[style*="background: rgb(43, 92, 158)"] { color: #FFFFFF !important; }
-    .tema-glas svg text[fill="#1F1D1A"] { fill: #FFFFFF; }
-    .tema-glas svg text[fill="#6B665E"], .tema-glas svg text { fill: rgba(255,255,255,.72); }
-    .tema-glas svg line[stroke="#F4EEE5"], .tema-glas svg line[stroke="#E8E1D6"] { stroke: rgba(255,255,255,.14); }
-    .tema-glas svg polyline[stroke="#2B5C9E"], .tema-glas svg line[stroke="#2B5C9E"] { stroke: #FFFFFF; }
-    .tema-glas [style*="height: 100%"][style*="background: rgb(31, 29, 26)"] { background: rgba(255,255,255,.9) !important; }
-    .tema-glas svg circle[stroke="#ECE6DA"] { stroke: rgba(255,255,255,.18); }
-    .tema-glas svg circle[stroke="#2B5C9E"], .tema-glas svg path[stroke="#2B5C9E"] { stroke: #FFFFFF; }
-    /* linjer */
-    .tema-glas [style*="rgb(239, 234, 224)"], .tema-glas [style*="rgb(221, 213, 199)"], .tema-glas [style*="rgb(228, 221, 208)"], .tema-glas [style*="rgb(236, 228, 216)"], .tema-glas [style*="rgb(184, 176, 162)"] { border-color: rgba(255,255,255,.22) !important; }
-    .tema-glas [style*="outline: rgb(31, 29, 26)"] { outline-color: #FFFFFF !important; }
-    .tema-glas .border, .tema-glas .border-t, .tema-glas .border-b { border-color: rgba(255,255,255,.16) !important; }
     /* rörelse i alla teman: kort tonas in efter varandra, ringar sveper, staplar växer */
     @keyframes kortIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     @keyframes ringIn { from { stroke-dasharray: 0 1000; } }
     @keyframes stapelIn { from { transform: scaleY(0); } }
-    main [style*="border-radius: 20px"] { animation: kortIn .5s cubic-bezier(.2,.7,.2,1) both; }
+    main [style*="border-radius: 20px"] { animation: kortIn .5s cubic-bezier(.2,.7,.2,1) backwards; }
     main :nth-child(2) > [style*="border-radius: 20px"], main [style*="border-radius: 20px"]:nth-child(2) { animation-delay: .05s; }
     main [style*="border-radius: 20px"]:nth-child(3) { animation-delay: .1s; }
     main [style*="border-radius: 20px"]:nth-child(4) { animation-delay: .15s; }
     main [style*="border-radius: 20px"]:nth-child(n+5) { animation-delay: .2s; }
     .ring-v { animation: ringIn 1.1s cubic-bezier(.2,.7,.2,1) both; }
     .stapel-v { transform-origin: bottom; animation: stapelIn .8s cubic-bezier(.2,.7,.2,1) both; }
-    .tema-glas .kort-tilt { transition: transform .25s ease, box-shadow .25s ease; will-change: transform; }
-    @media (prefers-reduced-motion: reduce) { .glas-bg, main [style*="border-radius: 20px"], .ring-v, .stapel-v { animation: none !important; } .tema-glas .kort-tilt { transform: none !important; } }
+    @media (prefers-reduced-motion: reduce) { main [style*="border-radius: 20px"], .ring-v, .stapel-v { animation: none !important; } .tema-glas .kort-tilt { transform: none !important; } }
     /* Hela appen: ett enda typsnitt (Inter), jämna vikter och storlekar, som skisserna */
     html body .ren-start.ren-start, html body .ren-start.ren-start * { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif !important; letter-spacing: normal !important; }
     html body .ren-start.ren-start .font-black, html body .ren-start.ren-start .font-bold, html body .ren-start.ren-start td.font-bold, html body .ren-start.ren-start p.font-bold, html body .ren-start.ren-start span.font-bold, html body .ren-start.ren-start h2, html body .ren-start.ren-start h3 { font-weight: 600 !important; }
@@ -110,6 +66,7 @@
     html body .ren-start.ren-start i.ti, html body .ren-start.ren-start i.ti::before, html body .ren-start.ren-start .ti::before { font-family: 'tabler-icons' !important; }
     html body .ren-start.ren-start .bg-indigo-600, html body .ren-start.ren-start .bg-indigo-500 { background-color: #2B5C9E !important; }
     html body .ren-start.ren-start .text-indigo-600, html body .ren-start.ren-start .text-indigo-700 { color: #2B5C9E !important; }
+    main td.font-bold, main span.rounded-full { white-space: nowrap; }
     @media (min-width: 768px) { .bara-mobil { display: none !important; } }
     html { background: #F7F1E8; }
     body { background: #F7F1E8; color: #2F2C28; -webkit-font-smoothing: antialiased; letter-spacing: -0.005em; }
@@ -193,7 +150,8 @@
     .tema-fall-oppen { transform: rotate(180deg); }
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
-  <script>window.APP_VERSION = "v21/12 kl 20:45";</script>
+  <link rel="stylesheet" href="glas.css?v=2026122201">
+  <script>window.APP_VERSION = "v21/12 kl 21:00";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026111404"></script>
   <script src="yoga.js?v=2026122001"></script>
@@ -964,7 +922,7 @@ function WeightStepTracker() {
     var sista = next[sparade[sparade.length - 1]];
     showToast('Apple Hälsa sparat för ' + sparade.length + (sparade.length === 1 ? ' dag' : ' dagar') + (sista.aSteg != null ? ' · ' + sista.aSteg.toLocaleString('sv-SE') + ' steg' : ''));
   }, [loading]);
-  // Glastema: kort lutar mot muspekaren, fotot rör sig några pixlar
+  // Glastema: kort lutar lite mot muspekaren
   useEffect(function(){
     if (appSettings.tema !== 'glas') return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -972,8 +930,6 @@ function WeightStepTracker() {
     var flytta = function(e){
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(function(){
-        var bg = document.querySelector('.glas-bg');
-        if (bg) { bg.style.setProperty('--gx', ((e.clientX / window.innerWidth - 0.5) * -10).toFixed(1) + 'px'); bg.style.setProperty('--gy', ((e.clientY / window.innerHeight - 0.5) * -8).toFixed(1) + 'px'); }
         var k = e.target && e.target.closest ? e.target.closest(sel) : null;
         if (aktiv && aktiv !== k) { aktiv.style.transform = ''; aktiv = null; }
         if (!k || k.getBoundingClientRect().height > 700) return;
@@ -1556,7 +1512,9 @@ function WeightStepTracker() {
       h('header', null,
         h('p', { style: { margin: 0, fontSize: '13px', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: GRA } },
           dagTxt + (lvlInfo && lvlInfo.wk > 0 ? ' · Yogavecka ' + lvlInfo.wk + ' · Nivå ' + lvlInfo.lvl : '')),
-        h('h1', { style: { margin: '6px 0 0', fontWeight: 700, fontSize: '34px', lineHeight: 1.1, color: BLACK } }, halsning + ', David')),
+        h('h1', { style: { margin: '6px 0 0', fontWeight: 700, fontSize: '34px', lineHeight: 1.1, color: BLACK } }, halsning + ', David' + (appSettings.tema === 'glas' && dagensForm ? '. ' : ''),
+          appSettings.tema === 'glas' && dagensForm ? h('span', null, dagensForm.score >= 75 ? 'Du är återhämtad.' : dagensForm.score >= 60 ? 'Okej form i dag.' : 'Ta det lugnt i dag.') : null),
+        appSettings.tema === 'glas' && dagensForm ? h('p', { style: { margin: '8px 0 0', fontSize: '14px', color: GRA } }, ['Dagsform ' + dagensForm.score, dagensForm.sleep != null ? 'Sömn ' + dagensForm.sleep : null, hrv != null ? 'HRV ' + nf1(hrv) + ' ms' : null].filter(Boolean).join('  /  ')) : null),
       // påminnelser, bara när något väntar
       reminders.length ? h('div', { style: Object.assign({}, kortStil, { padding: '8px 20px' }) },
         reminders.map(function(r, i){ return h('div', { key: i, style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 0', borderTop: i ? '1px solid #EFEAE0' : 'none' } },
@@ -1564,7 +1522,7 @@ function WeightStepTracker() {
           h('p', { style: { margin: 0, flex: 1, fontSize: '14px', color: '#3D3A35' } }, r.text),
           r.action ? h('button', { onClick: r.action, style: { padding: '8px 14px', borderRadius: '999px', border: '1px solid #DDD5C7', background: '#FFF', fontWeight: 600, fontSize: '13px', color: BLA, whiteSpace: 'nowrap' } }, r.actionLabel) : null); })) : null,
       // kroppsbatteri + dagens plan
-      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'flex-start' } },
+      h('div', { className: 'rad-topp', style: { display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'flex-start' } },
         h('div', { style: { flex: '2 1 460px', minWidth: 0 } },
           window.Yoga ? h(window.Yoga.Today, { workouts: workouts, gymPlan: gymPlan, ouraData: ouraData, dayLogs: dayLogs, onSwap: yogaSwap, onToggleMed: yogaMedToggle, onToggle: yogaToggle, onToggleGym: yogaToggleGym, onOpen: function(){ setView('yoga'); } }) : null),
         (function(){
@@ -3128,13 +3086,14 @@ function WeightStepTracker() {
     if (trMode === 'vecka') { for (var ci = 0; ci < 7; ci++) { var cd = new Date(bas); cd.setDate(bas.getDate() + ci); cellsT.push(cd); } }
     else { var f0 = new Date(bas); f0.setDate(f0.getDate() - ((f0.getDay() + 6) % 7)); var lastM = new Date(bas.getFullYear(), bas.getMonth() + 1, 0); var cc = new Date(f0); while (cc <= lastM || cellsT.length % 7) { cellsT.push(new Date(cc)); cc.setDate(cc.getDate() + 1); } }
     var rubrik = trMode === 'vecka' ? 'Vecka ' + (function(dt){ var x = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate())); var dn = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - dn); var y0 = new Date(Date.UTC(x.getUTCFullYear(), 0, 1)); return Math.ceil(((x - y0) / 86400000 + 1) / 7); })(bas) : bas.toLocaleDateString('sv-SE', { month: 'long', year: 'numeric' });
+    var smalT = window.innerWidth < 768;
     var kal = cellsT.map(function(cd){
       var k = ymdT(cd), inM = trMode === 'vecka' || cd.getMonth() === bas.getMonth(), isT = k === todayStr2, st = stepsBy[k];
       return h('div', { key: k, style: { display: 'flex', flexDirection: 'column', gap: '3px', minHeight: trMode === 'vecka' ? '140px' : '96px', padding: '6px', borderRadius: '10px', boxSizing: 'border-box', minWidth: 0,
           border: isT ? '2px solid ' + BLA : '1px solid #EFEAE0', background: isT ? '#F4F8FD' : inM ? '#FFF' : '#FAF8F4' } },
         h('span', { style: { fontSize: '13px', fontWeight: isT ? 700 : 500, color: inM ? (isT ? BLA : SVART) : '#8E887E', marginBottom: '2px' } }, cd.getDate()),
-        dagAkt(k, cd).map(function(a, i){ return h('span', { key: i, style: chipSt(a[1], a[2]) }, a[0]); }),
-        (st != null && k <= todayStr2) ? h('span', { style: { marginTop: 'auto', fontSize: '11px', fontWeight: 600, color: st >= stegMal ? '#3E8A5E' : GRA } }, st.toLocaleString('sv-SE') + ' steg') : null);
+        dagAkt(k, cd).map(function(a, i){ return h('span', { key: i, title: a[0], style: Object.assign(chipSt(a[1], a[2]), smalT ? { padding: '2px 0', textAlign: 'center' } : {}) }, smalT ? (a[0].match(/\d+$/) || [a[0].charAt(0)])[0] : a[0]); }),
+        (st != null && k <= todayStr2) ? h('span', { style: { marginTop: 'auto', fontSize: '11px', fontWeight: 600, color: st >= stegMal ? '#3E8A5E' : GRA } }, smalT ? (Math.round(st / 100) / 10).toString().replace('.', ',') + 'k' : st.toLocaleString('sv-SE') + ' steg') : null);
     });
     // mål för vald period
     var pStart, pEnd, pDagar;
@@ -5191,7 +5150,7 @@ function WeightStepTracker() {
     // ── Meny (2026-12-14): fyra huvudval, Logga, och resten längst ner ──
     h('div', { className: 'bara-mobil', style: { background: '#F7F1E8', padding: '14px 16px 6px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', borderBottom: '1px solid #ECE4D8' } },
       h('p', { style: { margin: 0, fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700, letterSpacing: '-0.02em', fontSize: '20px', color: '#1F1D1A' } }, 'Hälsodagbok'),
-      h('div', { style: { display: 'flex', gap: '10px', fontSize: '13px' } },
+      h('div', { style: { display: 'flex', gap: '9px', fontSize: '12px' } },
         MER.map(function(m){ return h('button', { key: m[0], onClick: m[2], style: { border: 'none', background: 'none', padding: '6px 0', color: '#6B665E', fontWeight: 500 } }, m[0] === 'tema' ? 'Tema' : m[1]); }))),
     h('nav', { 'aria-label': 'Huvudmeny', className: 'bara-mobil', style: { position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 30, height: '76px', background: '#FFFFFF', borderTop: '1px solid #E7E1D6', display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', alignItems: 'center', textAlign: 'center' } },
       HUVUD.slice(0, 2).map(navMob),
@@ -5199,6 +5158,18 @@ function WeightStepTracker() {
       HUVUD.slice(2).map(navMob)),
     h('div', { className: 'flex' },
       h('aside', { className: 'hidden md:flex flex-col fixed left-0 top-0 h-full w-56 z-10 overflow-y-auto', style: { background: '#F7F1E8', borderRight: '1px solid #ECE4D8' } },
+        appSettings.tema === 'glas' ? (function(){
+          var ik = function(d){ return h('svg', { 'aria-hidden': 'true', width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }, h('path', { d: d })); };
+          var kn = function(id, namn, d, on, fn, kl){ return h('button', { key: id, type: 'button', 'aria-label': namn, 'aria-current': on ? 'page' : undefined, className: (on ? 'pa ' : '') + (kl || ''), onClick: fn }, ik(d)); };
+          var IK = { history: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2', settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0', backup: 'M12 4v11M7 10l5 5 5-5M4 20h16', tema: 'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18' };
+          return h('div', { className: 'rail' },
+            h('div', { className: 'marke', title: 'Hälsodagbok ' + (window.APP_VERSION || '') }, 'DA'),
+            HUVUD.map(function(g){ return kn(g.id, g.label, g.ikon, aktivGrupp === g.id, function(){ setView(g.views[0]); }); }),
+            kn('add', '+ Logga', 'M12 5v14M5 12h14', view === 'add', function(){ setView('add'); }, 'logga'),
+            h('div', { style: { flex: 1 } }),
+            MER.map(function(m){ return kn(m[0], m[1], IK[m[0]], m[3], m[2]); }),
+            h('span', { style: { fontSize: '9px', lineHeight: 1.3, textAlign: 'center', opacity: .7, marginTop: '4px' } }, (window.APP_VERSION || '').replace(' kl ', '\n').split('\n').map(function(t, i){ return h('span', { key: i, style: { display: 'block' } }, t); })));
+        })() :
         h('div', { style: { padding: '24px 14px', display: 'flex', flexDirection: 'column', gap: '4px', minHeight: '100%', boxSizing: 'border-box' } },
           h('p', { style: { margin: '0 0 2px 10px', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700, letterSpacing: '-0.02em', fontSize: '20px', lineHeight: 1.2, color: '#1F1D1A' } }, 'Hälsodagbok'),
           h('p', { style: { margin: '0 0 18px 10px', fontSize: '12px', color: '#8E887E' } }, window.APP_VERSION || ''),
