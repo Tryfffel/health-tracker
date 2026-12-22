@@ -1742,5 +1742,62 @@
       ].filter(function(x){ return x && x.n >= 30; });
       return { now: now, deltaMin: deltaMin, corr: corr, lat: lat };
   };
+  // ── I kväll: när behöver du ligga i sängen? ─────────────────────────────
+  // Uppstigning = medianen av dina senaste 28 nätter för samma sorts dag (vardag eller ledig),
+  // minus sömnmålet, minus tiden du brukar ligga vaken i sängen (också median).
+  var kDag = function(k, n){ var d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+  var median = function(v){ if (!v.length) return null; var x = v.slice().sort(function(a,b){ return a-b; }), m = x.length >> 1; return x.length % 2 ? x[m] : (x[m-1] + x[m]) / 2; };
+  var klMin = function(iso){ var m = /T(\d\d):(\d\d)/.exec(iso || ''); return m ? +m[1]*60 + +m[2] : null; };
+  A.klText = function(m){ m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0'); };
+  var LEDIG = { '12-24':1, '12-25':1, '12-26':1, '12-31':1, '01-01':1, '01-06':1, '05-01':1, '06-06':1 };
+  A.arLedig = function(k){ var w = new Date(k + 'T12:00:00').getDay(); return w === 0 || w === 6 || !!LEDIG[k.slice(5)]; };
+  A.getKvall = function(ouraData, idag, timme, malMin, dayLogs) {
+    var upp = timme < 4 ? idag : kDag(idag, 1), ledig = A.arLedig(upp), fran = kDag(idag, -28);
+    var alla = ouraData.filter(function(r){ return r && r.date > fran && r.date <= idag && r.bedtime_start && r.bedtime_end && r.total_sleep_min > 0; });
+    var lika = alla.filter(function(r){ return A.arLedig(r.date) === ledig; });
+    if (alla.length < 10 || lika.length < 4) return null;
+    var vanUpp = Math.round(median(lika.map(function(r){ return klMin(r.bedtime_end); })) / 5) * 5;
+    var vaken = median(alla.map(function(r){ return r.time_in_bed_min; }).map(function(t, i){ return t != null ? t - alla[i].total_sleep_min : null; }).filter(function(x){ return x != null && x >= 0; }));
+    if (vaken == null) return null;
+    var vanLagg = median(lika.map(function(r){ var m = klMin(r.bedtime_start); return m < 720 ? m + 1440 : m; }));
+    var eget = dayLogs && dayLogs[upp] && dayLogs[upp].upp, uppMin = eget ? +eget : vanUpp;
+    var lagg = Math.round((uppMin + 1440 - malMin - vaken) / 5) * 5;
+    return { dag: upp, ledig: ledig, uppMin: uppMin, vanUpp: vanUpp, eget: !!eget && +eget !== vanUpp, vaken: Math.round(vaken), lagg: lagg, vanLagg: Math.round(vanLagg / 5) * 5, tidigare: Math.round((vanLagg - lagg) / 5) * 5, snittSomn: Math.round(median(lika.map(function(r){ return r.total_sleep_min; }))), n: lika.length };
+  };
+  // Stressig dag = bland din egen övre fjärdedel de senaste 60 dagarna (Ouras minuter med hög stress).
+  // Sambandet med lägre HRV natten efter är svagt (57 mot 41 % av nätterna, juni till december 2026).
+  // Därför föreslås lugnare morgon bara om HRV faktiskt blev lägre än din median.
+  A.getStressdag = function(ouraData, idag) {
+    var rad = function(k){ return ouraData.find(function(r){ return r && r.date === k; }); };
+    var fore = ouraData.filter(function(r){ return r && r.date < idag && r.date >= kDag(idag, -60) && r.stress_high_min != null; });
+    if (fore.length < 30) return null;
+    var v = fore.map(function(r){ return r.stress_high_min; }).sort(function(a,b){ return a-b; }), grans = Math.max(60, v[Math.floor(0.75 * v.length)]);
+    var nu = rad(idag), igar = rad(kDag(idag, -1));
+    var hrvB = median(ouraData.filter(function(r){ return r && r.date < idag && r.date >= kDag(idag, -30) && r.hrv_avg != null; }).map(function(r){ return r.hrv_avg; }));
+    var igarHog = !!igar && igar.stress_high_min >= grans, hrv = nu ? nu.hrv_avg : null;
+    return { grans: grans, median: median(v), idag: nu ? nu.stress_high_min : null, idagHog: !!nu && nu.stress_high_min >= grans, igar: igar ? igar.stress_high_min : null, igarHog: igarHog, hrv: hrv, hrvBas: hrvB, lugnMorgon: igarHog && hrv != null && hrvB != null && hrv < hrvB };
+  };
+  // ── Före och efter ett datum ────────────────────────────────────────────
+  // Lika långa perioder på var sida (högst 56 dagar). "Tydlig" = skillnaden är minst dubbla medelfelet.
+  A.getForeEfter = function(ouraData, entries, start, idag, bara) {
+    var dgr = Math.round((new Date(idag + 'T12:00:00') - new Date(start + 'T12:00:00')) / 864e5);
+    if (!(dgr >= 7)) return null;
+    var N = Math.min(56, dgr), fran = kDag(start, -N), till = kDag(start, N);
+    var med = function(k){ return bara === 'vardag' ? !A.arLedig(k) : bara === 'ledig' ? A.arLedig(k) : true; };
+    var kvall = function(r){ var m = klMin(r.bedtime_start); return m == null ? null : m < 720 ? m + 1440 : m; };
+    var DEF = [['lagg','I säng','kl',0,kvall],['upp','Uppe','kl',0,function(r){ return klMin(r.bedtime_end); }],['somn','Sömn','tid',1,function(r){ return r.total_sleep_min; }],['djup','Djupsömn','min',1,function(r){ return r.deep_sleep_min; }],['puls','Vilopuls','',-1,function(r){ return r.resting_hr; }],['hrv','HRV','ms',1,function(r){ return r.hrv_avg; }],['stress','Hög stress per dag','min',-1,function(r){ return r.date < idag ? r.stress_high_min : null; }],['steg','Steg per dag','steg',1,function(r){ return r.date < idag ? r.steps : null; }]];
+    var stat = function(v){ var n = v.length, m = n ? v.reduce(function(a,b){ return a+b; }, 0) / n : null; return { n: n, m: m, v: n > 1 ? v.reduce(function(a,b){ return a + (b-m)*(b-m); }, 0) / (n-1) : 0 }; };
+    var jmf = function(id, namn, enh, bra, f, e){
+      if (f.n < 5 || e.n < 5) return null;
+      var d = e.m - f.m, se = Math.sqrt(f.v / f.n + e.v / e.n), tydlig = se > 0 ? Math.abs(d) >= 2 * se : d !== 0;
+      return { id: id, namn: namn, enh: enh, fore: f.m, efter: e.m, d: d, tydlig: tydlig, battre: tydlig && bra ? d * bra > 0 : null, nF: f.n, nE: e.n };
+    };
+    var i = function(k, a, b){ return k >= a && k < b && med(k); };
+    var rader = DEF.map(function(x){
+      var v = function(a, b){ return stat(ouraData.filter(function(r){ return r && i(r.date, a, b); }).map(x[4]).filter(function(y){ return y != null && !isNaN(y); })); };
+      return jmf(x[0], x[1], x[2], x[3], v(fran, start), v(start, till >= idag ? kDag(idag, 1) : till));
+    }).filter(Boolean);
+    return rader.length ? { rader: rader, dagar: N, fran: fran } : null;
+  };
   window.Analytics = A;
 })();

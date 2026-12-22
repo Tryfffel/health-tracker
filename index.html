@@ -152,9 +152,9 @@
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
   <link rel="stylesheet" href="glas.css?v=2026122201">
-  <script>window.APP_VERSION = "v22/12 kl 08:15";</script>
+  <script>window.APP_VERSION = "v22/12 kl 10:35";</script>
   <script src="charts.js"></script>
-  <script src="analytics.js?v=2026122201"></script>
+  <script src="analytics.js?v=2026122202"></script>
   <script src="yoga.js?v=2026122101"></script>
   <script>
   // Laddningsskydd (2026-12-22): Safari visade felsidan när analytics.js inte kom fram.
@@ -881,6 +881,8 @@ function WeightStepTracker() {
     if (!r.ok) throw new Error('GitHub ' + r.status);
   };
   const [klarPass, setKlarPass] = useState(null);
+  const [feDatum, setFeDatum] = useState('2026-11-02');
+  const [feDagar, setFeDagar] = useState('vardag');
   const cloudSync = async function(manual) {
     var t = appSettings.ghToken, pw = appSettings.backupPassword;
     if (!t || !pw) { if (manual) showToast('Fyll i GitHub-token och krypteringslösenord under Inställningar', 'error'); return; }
@@ -1377,6 +1379,47 @@ function WeightStepTracker() {
       );
     })();
   }
+  // I kväll: läggtid ur sömnmålet, och tips efter en stressig dag
+  function renderKvall() {
+    var nu = new Date(), k = Yoga.ymd(nu), GRA = '#6B665E', BLA = '#2B5C9E', SVART = '#1F1D1A';
+    var ar = nu.getFullYear(), M = yearlyGoal.mal || {}, malH = (M[ar] && +M[ar].somn) || (M[ar + 1] && +M[ar + 1].somn) || 0, eget = malH > 0;
+    var malMin = Math.round((eget ? malH : 7) * 60);
+    var kv = Analytics.getKvall(ouraData, k, nu.getHours(), malMin, dayLogs), st = Analytics.getStressdag(ouraData, k);
+    var tim = function(m){ var t = Math.floor(m / 60), r = Math.round(m % 60); return t + ' h' + (r ? ' ' + r + ' min' : ''); };
+    var kort = { background: '#FFFFFF', borderRadius: '20px', padding: '20px 24px', boxShadow: '0 0 0 1px #ECE4D8', marginTop: '20px' };
+    var etik = function(t){ return h('p', { style: { margin: 0, fontSize: '12px', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: GRA } }, t); };
+    var knapp = { padding: '10px 16px', borderRadius: '999px', border: '1px solid #DDD5C7', background: '#FFF', color: BLA, fontWeight: 600, fontSize: '13px', cursor: 'pointer' };
+    var ut = [];
+    var huvud = workouts.some(function(w){ return w.date === k && w.type === 'Yoga' && w.yoga !== 'legs-wall'; });
+    var pl = null; try { pl = Yoga.plan(nu, gymPlan, workouts, { oura: ouraData, dayLogs: dayLogs }); } catch (e) {}
+    if (st && st.lugnMorgon && !huvud && pl && !pl.auto && !pl.swap && nu.getHours() < 15) ut.push(h('div', { key: 'lugn', style: kort },
+      etik('Stressig dag i går'),
+      h('p', { style: { margin: '8px 0 12px', fontSize: '14px', lineHeight: 1.5, color: '#3D3A35' } }, st.igar + ' min hög stress i går, mot ' + Math.round(st.median) + ' en vanlig dag. HRV blev ' + st.hrv + ' i natt, under dina vanliga ' + Math.round(st.hrvBas) + '. Ett lugnare pass kan passa i dag.'),
+      h('button', { type: 'button', onClick: function(){ yogaSwap(k, 'lugn'); showToast('Bytt till ett lugnare pass'); }, style: knapp }, 'Byt till lugnare pass')));
+    if (kv) {
+      var legs = workouts.some(function(w){ return w.date === k && w.yoga === 'legs-wall'; });
+      var nuM = nu.getHours() * 60 + nu.getMinutes() + (nu.getHours() < 4 ? 1440 : 0), sen = nuM > kv.lagg;
+      var andra = function(d){ var v = Math.max(180, Math.min(720, kv.uppMin + d)); setDayTag(kv.dag, 'upp', v === kv.vanUpp ? '' : v); };
+      var rund = { width: '40px', height: '40px', borderRadius: '50%', border: '1px solid #DDD5C7', background: '#FFF', color: SVART, fontSize: '18px', fontWeight: 600, cursor: 'pointer', flexShrink: 0 };
+      ut.push(h('div', { key: 'kvall', style: kort },
+        etik('I kväll'),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px', marginTop: '6px' } },
+          h('div', null,
+            h('p', { style: { margin: 0, fontSize: '40px', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1, color: SVART } }, Analytics.klText(kv.lagg)),
+            h('p', { style: { margin: '2px 0 0', fontSize: '14px', color: GRA } }, 'i sängen för ' + tim(malMin) + ' sömn')),
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+            h('button', { type: 'button', 'aria-label': 'Upp en kvart tidigare', onClick: function(){ andra(-15); }, style: rund }, '\u2212'),
+            h('div', { style: { textAlign: 'center', minWidth: '64px' } }, h('p', { style: { margin: 0, fontSize: '12px', color: GRA } }, 'Upp'), h('p', { style: { margin: 0, fontSize: '18px', fontWeight: 600, color: SVART } }, Analytics.klText(kv.uppMin))),
+            h('button', { type: 'button', 'aria-label': 'Upp en kvart senare', onClick: function(){ andra(15); }, style: rund }, '+'))),
+        h('p', { style: { margin: '14px 0 0', fontSize: '14px', lineHeight: 1.5, color: '#3D3A35' } },
+          (kv.tidigare >= 10 ? 'Det är ' + kv.tidigare + ' min tidigare än du brukar. ' : 'Det är ungefär när du brukar lägga dig. ') + 'Du sover oftast ' + tim(kv.snittSomn) + (kv.ledig ? ' till lediga dagar' : ' till vardagar') + ' och ligger vaken ' + kv.vaken + ' min av tiden i sängen.'),
+        sen ? h('p', { style: { margin: '10px 0 0', fontSize: '14px', fontWeight: 600, color: '#3D3A35' } }, 'Läggtiden har passerat. Lägg dig nu.') : !legs ? h('p', { style: { margin: '10px 0 0', fontSize: '14px', lineHeight: 1.5, color: '#3D3A35' } },
+          st && st.idagHog ? h('strong', { style: { fontWeight: 600 } }, 'Stressig dag, ' + st.idag + ' min hög stress. ') : null,
+          (st && st.idagHog ? 'Ta Legs up the wall senast ' : 'Legs up the wall? Börja senast ') + Analytics.klText(kv.lagg - 20) + '.') : null,
+        !eget ? h('button', { type: 'button', onClick: function(){ setView('arsmal'); }, style: Object.assign({}, knapp, { marginTop: '14px' }) }, 'Välj ditt sömnmål') : null));
+    }
+    return ut.length ? h(React.Fragment, null, ut) : null;
+  }
   function renderOverview() {
     // ── Dagens form: träningsrekommendation från nattens data ──
     var dagensForm = (function(){
@@ -1582,7 +1625,8 @@ function WeightStepTracker() {
       // kroppsbatteri + dagens plan
       h('div', { className: 'rad-topp', style: { display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'flex-start' } },
         h('div', { style: { flex: '2 1 460px', minWidth: 0 } },
-          window.Yoga ? h(window.Yoga.Today, { workouts: workouts, gymPlan: gymPlan, ouraData: ouraData, dayLogs: dayLogs, onSwap: yogaSwap, onToggleMed: yogaMedToggle, onToggle: yogaToggle, onToggleGym: yogaToggleGym, onOpen: function(){ setView('yoga'); } }) : null),
+          window.Yoga ? h(window.Yoga.Today, { workouts: workouts, gymPlan: gymPlan, ouraData: ouraData, dayLogs: dayLogs, onSwap: yogaSwap, onToggleMed: yogaMedToggle, onToggle: yogaToggle, onToggleGym: yogaToggleGym, onOpen: function(){ setView('yoga'); } }) : null,
+          renderKvall()),
         (function(){
           var bbv = dagensForm ? dagensForm.score : (bodyBattery && bodyBattery.today != null ? bodyBattery.today : null);
           if (bbv == null) return batteryCard ? h('div', { style: { flex: '1 1 300px', minWidth: 0 } }, batteryCard) : null;
@@ -2821,6 +2865,7 @@ function WeightStepTracker() {
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '1080px', color: SVART } },
         sidhuvud('Sedan yogastarten 2 november', rubrik, text),
         h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' } }, M.map(ruta)),
+        foreEfter(kortS, etikS, pillS, GRA, GRON, VARN),
         h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'flex-start' } },
           h('div', { style: Object.assign({ flex: '3 1 520px', minWidth: 0 }, kortS) },
             etikS('Hög stress, minuter per dag'),
@@ -2850,6 +2895,46 @@ function WeightStepTracker() {
           visaInsGammalt ? h('div', { style: { marginTop: '16px' } }, gammalt()) : null));
     };
     return mode === 'kropp' ? nyKropp() : nyInsikter();
+  }
+  // ── Före och efter: startar på yogastarten, datumet går att byta ──
+  function foreEfter(kortS, etikS, pillS, GRA, GRON, VARN) {
+    var fe = Analytics.getForeEfter(ouraData, entries, feDatum, todayStr(), feDagar), yoga = feDatum === '2026-11-02';
+    if (fe) fe.rader.forEach(function(x){ x.d = Math.round(x.efter) - Math.round(x.fore); }); // skillnaden ska stämma med de visade talen
+    var tid = function(m){ m = Math.round(Math.abs(m)); var t = Math.floor(m / 60), x = m % 60; return t ? t + ' h' + (x ? ' ' + x + ' min' : '') : x + ' min'; };
+    var varde = function(x, v){ return x.enh === 'kl' ? Analytics.klText(v) : x.enh === 'tid' ? tid(v) : x.enh === 'steg' ? Math.round(v).toLocaleString('sv-SE') : Math.round(v) + (x.enh ? ' ' + x.enh : ''); };
+    var andr = function(x){
+      if (x.enh === 'kl') return Math.abs(x.d) < 5 ? 'samma tid' : tid(x.d) + (x.d < 0 ? ' tidigare' : ' senare');
+      if (!x.tydlig) return 'ingen tydlig skillnad';
+      return (x.d > 0 ? '+' : '\u2212') + (x.enh === 'tid' ? tid(x.d) : x.enh === 'steg' ? Math.round(Math.abs(x.d)).toLocaleString('sv-SE') : Math.round(Math.abs(x.d)) + (x.enh ? ' ' + x.enh : ''));
+    };
+    var mening = null;
+    if (fe) {
+      var g = {}; fe.rader.forEach(function(x){ g[x.id] = x; });
+      if (g.somn && g.lagg && g.upp) {
+        var d1 = g.somn.tydlig ? 'Du sover ' + tid(g.somn.d) + (g.somn.d < 0 ? ' mindre' : ' mer') + ' per natt' + (feDagar === 'vardag' ? ' på vardagar.' : '.') : 'Du sover ungefär lika länge som före.';
+        var d2 = g.upp.tydlig && g.upp.d < 0 && g.somn.tydlig && g.somn.d < 0 ? ' Du går upp ' + tid(g.upp.d) + ' tidigare' + (g.lagg.d <= -5 ? ', men lägger dig bara ' + tid(g.lagg.d) + ' tidigare.' : ', men lägger dig inte tidigare.') : '';
+        mening = d1 + d2;
+      }
+    }
+    var th = { textAlign: 'left', fontSize: '12px', fontWeight: 600, color: GRA, padding: '0 8px 8px 0' }, td = { padding: '11px 8px 11px 0', borderTop: '1px solid #EFEAE0', fontSize: '14px', verticalAlign: 'top' };
+    return h('div', { style: Object.assign({ minWidth: 0 }, kortS) },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' } },
+        etikS(yoga ? 'Före och efter yogastarten' : 'Före och efter'),
+        h('label', { style: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: GRA } }, 'Från',
+          h('input', { type: 'date', value: feDatum, min: '2026-06-20', max: todayStr(), onChange: function(e){ if (e.target.value) setFeDatum(e.target.value); }, style: { padding: '8px 10px', borderRadius: '10px', border: '1px solid #DDD5C7', background: '#FFF', color: '#1F1D1A', fontSize: '16px' } }))),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', margin: '12px 0' } },
+        [['vardag','Vardagar'],['ledig','Lediga dagar'],['alla','Alla']].map(function(x){ return h(React.Fragment, { key: x[0] }, pillS(x[1], feDagar === x[0], function(){ setFeDagar(x[0]); })); }),
+        !yoga ? pillS('Yogastarten', false, function(){ setFeDatum('2026-11-02'); }) : null),
+      !fe ? h('p', { style: { margin: 0, fontSize: '14px', color: GRA } }, 'För lite data. Det behövs minst en vecka på var sida om datumet.') : h(React.Fragment, null,
+        mening ? h('p', { style: { margin: '4px 0 16px', fontSize: '18px', fontWeight: 600, lineHeight: 1.4 } }, mening) : null,
+        h('table', { style: { width: '100%', borderCollapse: 'collapse' } },
+          h('thead', null, h('tr', null, ['', 'Före', 'Efter', 'Skillnad'].map(function(c, i){ return h('th', { key: i, style: th }, c); }))),
+          h('tbody', null, fe.rader.map(function(x){ return h('tr', { key: x.id },
+            h('td', { style: Object.assign({}, td, { fontWeight: 600 }) }, x.namn),
+            h('td', { style: Object.assign({}, td, { color: GRA }) }, varde(x, x.fore)),
+            h('td', { style: Object.assign({}, td, { fontWeight: 600 }) }, varde(x, x.efter)),
+            h('td', { style: Object.assign({}, td, { color: x.battre === true ? GRON : x.battre === false ? VARN : GRA }) }, andr(x))); }))),
+        h('p', { style: { margin: '12px 0 0', fontSize: '12px', lineHeight: 1.5, color: GRA } }, 'Snitt för upp till ' + fe.dagar + ' dagar på var sida. Tabellen visar vad som ändrats, inte varför. Jobb, årstid och annat spelar också in.')));
   }
   // ── Året i siffror (2026-12-21) ──
   function renderAret() {
