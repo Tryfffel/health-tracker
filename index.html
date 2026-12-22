@@ -152,10 +152,18 @@
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
   <link rel="stylesheet" href="glas.css?v=2026122201">
-  <script>window.APP_VERSION = "v22/12 kl 06:45";</script>
+  <script>window.APP_VERSION = "v22/12 kl 07:55";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026122201"></script>
   <script src="yoga.js?v=2026122101"></script>
+  <script>
+  // Laddningsskydd (2026-12-22): Safari visade felsidan när analytics.js inte kom fram.
+  // Saknas en fil hämtas den om direkt, innan appen ritas.
+  window.__filer = [['React','react.production.min.js'],['ReactDOM','react-dom.production.min.js'],['SvgLineChart','charts.js'],['Analytics','analytics.js'],['Yoga','yoga.js']];
+  window.__saknade = function(){ return window.__filer.filter(function(f){ return !window[f[0]]; }); };
+  if (!window.React) window.ReactDOM = undefined; // ReactDOM är trasig om den laddades utan React
+  window.__saknade().forEach(function(f){ document.write('<script src="' + f[1] + '?om=' + Date.now() + '"><\/script>'); });
+  </script>
 </head>
 <body>
 <div id="root"><div style="font-family:system-ui,sans-serif;max-width:520px;margin:80px auto;padding:0 16px;color:#2F2C28">
@@ -164,6 +172,18 @@
     <a href="?reset=1" style="color:#2A72DE;font-weight:600">Tryck här för att starta om sidan</a>.</p>
 </div></div>
 <script>setTimeout(function(){var e=document.getElementById('laddfel');if(e)e.style.display='block';},6000);</script>
+  <script>
+  if (window.__saknade().length) {
+    window.__stopp = true;
+    (function(){
+      var n = 0; try { n = +(sessionStorage.getItem('omladdning') || 0); } catch (e) { n = 9; }
+      var igen = n < 4;
+      try { sessionStorage.setItem('omladdning', igen ? n + 1 : 0); } catch (e) {}
+      document.getElementById('root').innerHTML = '<div style="max-width:420px;margin:80px auto;padding:24px;font-family:system-ui,sans-serif;background:#fff;color:#2B2926;border-radius:16px;text-align:center"><p style="font-size:18px;margin-bottom:8px">' + (igen ? 'Hämtar sidan igen' : 'Får ingen kontakt med servern') + '</p><p style="font-size:14px;color:#69655E">' + (igen ? 'En fil kom inte fram. Nytt försök strax.' : 'Din data är orörd. Kontrollera nätet och ladda om.') + '</p><button onclick="location.reload()" style="margin-top:16px;padding:8px 16px;border-radius:999px;background:#2A72DE;color:#fff;border:0">Ladda om</button></div>';
+      if (igen) setTimeout(function(){ location.reload(); }, 1500 * (n + 1));
+    })();
+  } else { try { sessionStorage.removeItem('omladdning'); } catch (e) {} }
+  </script>
 
 
 <script>
@@ -5326,7 +5346,7 @@ class Felskydd extends React.Component {
       _ce('button', { onClick: function(){ location.reload(); }, style: { marginTop: '12px', padding: '8px 16px', borderRadius: '999px', background: '#2A72DE', color: '#fff', border: 0 } }, 'Ladda om'));
   }
 }
-ReactDOM.createRoot(document.getElementById('root')).render(_ce(Felskydd, null, h(WeightStepTracker, null)));
+if (!window.__stopp) ReactDOM.createRoot(document.getElementById('root')).render(_ce(Felskydd, null, h(WeightStepTracker, null)));
 
 </script>
   <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){reg.update();setInterval(function(){reg.update();},30*60*1000);}).catch(function(){});var reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloaded||!hadController)return;reloaded=true;location.reload();});});}</script>

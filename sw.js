@@ -22,8 +22,9 @@ self.addEventListener('fetch', function(e){
   if (url.origin === location.origin) {
     e.respondWith(
       fetch(url.href, { cache: 'no-store', credentials: 'same-origin' }).then(function(r){
-        if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function(c){ c.put(url.href, cp); }); }
-        return r;
+        if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function(c){ c.put(url.href, cp); }); return r; }
+        // Serverfel (t.ex. mitt i en publicering): ta den sparade filen om den finns.
+        return caches.match(url.href, { ignoreSearch: true }).then(function(c){ return c || r; });
       }).catch(function(){
         return caches.match(url.href, { ignoreSearch: true }).then(function(c){ return c || fetch(req); });
       })
