@@ -1931,7 +1931,7 @@
   // Blodtryck ESC 2024 (120/70, 140/90). Armhävningar: Yang m.fl., JAMA Netw Open 2019. Snittfall i kondition omkring 10 % per årtionde (FRIEND).
   A.STYRKETEST = [['armh','Armhävningar i rad','st'],['stol','Resa sig från stol på 30 sek','st'],['hang','Hänga i stång','sek']];
   A.getFramtid = function(ctx, idag) {
-    var od = ctx.ouraData || [], dl = ctx.dayLogs || {}, prov = (ctx.checkups || []).filter(function(c){ return c && c.date && c.date <= idag; }).sort(function(a,b){ return b.date.localeCompare(a.date); }), ut = [];
+    var od = ctx.ouraData || [], dl = ctx.dayLogs || {}, prov = (ctx.checkups || []).filter(function(c){ return c && c.date && c.date <= idag; }).map(function(c){ return Object.assign({}, c.values || {}, { date: String(c.date).slice(0, 10) }); }) /* Provsvar sparar måtten i c.values */.sort(function(a,b){ return b.date.localeCompare(a.date); }), ut = [];
     var nf = function(v, d){ var m = Math.pow(10, d || 0); return String(Math.round(v*m)/m).replace('.', ','); };
     var od1 = function(k, a, b){ return stat2(od.filter(function(r){ return r && r.date > a && r.date <= b; }).map(function(r){ return r[k]; })); };
     var riktn = function(d, tr, upp){ return Math.abs(d) < tr ? 0 : d * upp > 0 ? 1 : -1; };
