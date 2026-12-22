@@ -152,7 +152,7 @@
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
   <link rel="stylesheet" href="glas.css?v=2026122201">
-  <script>window.APP_VERSION = "v22/12 kl 11:45";</script>
+  <script>window.APP_VERSION = "v22/12 kl 12:10";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026122204"></script>
   <script src="yoga.js?v=2026122202"></script>
@@ -267,7 +267,7 @@ function WeightStepTracker() {
   const [workouts, setWorkouts]     = useState([]);
   const [goalWeight, setGoalWeight]       = useState(85);
   const [targetRate, setTargetRate]       = useState(0.5);
-  const [height, setHeight]               = useState(180);
+  const [height, setHeight]               = useState(183); // 180 var det gamla förvalet och räknas som ej ifyllt
   const [yearlyGoal, setYearlyGoal]       = useState({ sessions: 100, minutes: 5000 });
   const [malPeriod, setMalPeriod] = useState('vecka');
   const [aretVal, setAretVal] = useState(new Date().getFullYear());
@@ -650,7 +650,7 @@ function WeightStepTracker() {
       if (results[1] && results[1].value) setWorkouts(JSON.parse(results[1].value));
       if (results[2] && results[2].value) setGoalWeight(parseFloat(results[2].value));
       if (results[3] && results[3].value) setYearlyGoal(JSON.parse(results[3].value));
-      if (results[4] && results[4].value) setHeight(parseFloat(results[4].value));
+      if (results[4] && results[4].value) setHeight(parseFloat(results[4].value) === 180 ? 183 : parseFloat(results[4].value));
       if (results[5] && results[5].value) setTargetRate(parseFloat(results[5].value));
       if (results[6] && results[6].value) setLastBackup(results[6].value);
       if (results[7] && results[7].value) setAppSettings(Object.assign({ injectionDay: 2, stepGoal: 8000, stepTarget: 12000, sleepNeed: 450, latitude: 59.3, ghToken: '', backupPassword: '' }, JSON.parse(results[7].value)));
@@ -853,7 +853,7 @@ function WeightStepTracker() {
     if (d.entries) { setEntries(d.entries); window.storage.set('weight-entries', JSON.stringify(d.entries)); }
     if (d.workouts) { setWorkouts(d.workouts); window.storage.set('workouts', JSON.stringify(d.workouts)); }
     if (d.goalWeight != null) { setGoalWeight(d.goalWeight); window.storage.set('goal-weight', String(d.goalWeight)); }
-    if (d.height != null) { setHeight(d.height); window.storage.set('user-height', String(d.height)); }
+    if (d.height != null) { if (parseFloat(d.height) === 180) d.height = 183; setHeight(d.height); window.storage.set('user-height', String(d.height)); }
     if (d.yearlyGoal != null) { setYearlyGoal(d.yearlyGoal); window.storage.set('yearly-goal', JSON.stringify(d.yearlyGoal)); }
     if (d.targetRate != null) { setTargetRate(d.targetRate); window.storage.set('target-rate', String(d.targetRate)); }
     if (d.wegovyDoses) { setWegovyDoses(d.wegovyDoses); window.storage.set('wegovy-doses', JSON.stringify(d.wegovyDoses)); }
