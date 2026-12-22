@@ -300,7 +300,20 @@
   };
 
   // ── Insikter: kontinuitet, balans, passtyp och meditation ──
-  var WEEK_GOAL = 160; // minuter yoga per vecka: fem vardagar à 25 till 30 min och två helgpass à 20
+  // Planens yogaminuter (morgon, ev. lunch och Legs up the wall) och gympass mellan två datum.
+  var planSumma = function(from, to, gymPlan, workouts, ctx){
+    var y = 0, g = 0, d = from, n = 0;
+    while (ymd(d) <= ymd(to) && n++ < 400) {
+      var p = plan(d, gymPlan, workouts, ctx);
+      y += P[p.morning.id].m + (p.lunch ? P[p.lunch.id].m : 0) + (p.evening ? P[p.evening.id].m : 0);
+      if (p.gym) g++;
+      d = addDays(d, 1);
+    }
+    return { yoga:y, gym:g };
+  };
+  // Veckomålet följer planen, om man inte valt det fasta målet.
+  var weekGoal = function(mon, gymPlan, workouts, ctx, fast){ return fast ? WEEK_GOAL : planSumma(mon, addDays(mon, 6), gymPlan, workouts, ctx).yoga; };
+  var WEEK_GOAL = 160; // det fasta målet: minuter yoga per vecka: fem vardagar à 25 till 30 min och två helgpass à 20
   var GROUPS = [['flow','Flöde'],['stretch','Stretch'],['styrka','Yogastyrka']];
   var groupOf = function(id){ var c = P[id].c; return c === 'styrka' ? 'styrka' : (c === 'stretch' || c === 'kvall' || c === 'yin') ? 'stretch' : 'flow'; };
   var conf = function(n){ return n < 5 ? null : n < 14 ? 'preliminärt' : n < 30 ? 'ganska säkert' : 'säkert'; };
@@ -378,7 +391,7 @@
   };
 
   // ── Veckogenomgång: senast avslutade veckan (på söndagar den innevarande) ──
-  var weekReview = function(oura, workouts, dayLogs, gymPlan){
+  var weekReview = function(oura, workouts, dayLogs, gymPlan, fast){
     var t = todayD(), sunday = (t.getDay() === 0);
     var mon = sunday ? monday(t) : addDays(monday(t), -7);
     if (ymd(addDays(mon,6)) < YOGA_START) return null;
@@ -394,6 +407,7 @@
         med:keys.filter(function(k){ return dl[k] && dl[k].med; }).length };
     };
     var W = wkOf(mon), Pv = wkOf(addDays(mon,-7));
+    W.goal = weekGoal(mon, gymPlan, workouts, { oura:oura, dayLogs:dayLogs }, fast);
     var o = (oura || []).filter(function(r){ return r && r.date; });
     var avg = function(from, to, k){ var v = o.filter(function(r){ return r.date >= from && r.date <= to; }).map(function(r){ return r[k]; }).filter(function(x){ return x != null && !isNaN(x); }); return v.length >= 3 ? v.reduce(function(a,b){ return a+b; },0)/v.length : null; };
     var a0 = ymd(mon), a1 = ymd(addDays(mon,6)), b0 = ymd(addDays(mon,-28)), b1 = ymd(addDays(mon,-1));
@@ -406,7 +420,7 @@
     if (W.missed.length >= 2) tip = 'Du missade ' + W.missed.length + ' dagar (' + W.missed.map(function(k){ return DN[(parse(k).getDay()+6)%7].toLowerCase(); }).join(', ') + '). Tryck Kortare de dagarna i stället för att hoppa över, tio minuter håller vanan vid liv.';
     else if (heavy) tip = 'Tung vecka i Oura: mer stress och sämre sömn än ditt snitt. Välj Lugnare en eller två vardagar nästa vecka och låt helgpassen vara korta.';
     else if (!W.styrka) tip = 'Ingen yogastyrka i veckan. Välj Tuffare en dag nästa vecka, helst en dag utan gym.';
-    else if (W.min < WEEK_GOAL * 0.85) tip = W.min + ' min mot målet ' + WEEK_GOAL + '. Kör planens pass utan att korta dem nästa vecka, så når du målet.';
+    else if (W.min < W.goal * 0.85) tip = W.min + ' min mot målet ' + W.goal + '. Kör planens pass utan att korta dem nästa vecka, så når du målet.';
     else if (lvNext.held) tip = 'Du är redo för nivå ' + lvNext.want + ' i kalendern men vanan avgör: ' + lvNext.days + ' yogadagar av de senaste 14, det krävs 10. Håll sviten så trappas planen upp.';
     else if (lvNext.lvl > lvNow.lvl) tip = 'Nästa vecka börjar nivå ' + lvNext.lvl + '. ' + LEVEL_TXT[lvNext.lvl];
     else if (hv.d != null && hv.d > 0.5) tip = 'Bra vecka, och HRV ligger över ditt snitt. Behåll upplägget och prova Tuffare en dag om kroppen känns pigg.';
@@ -549,6 +563,7 @@
     var mon0 = monday(t), a0 = ymd(mon0), b0 = ymd(addDays(mon0,6));
     var wl = ylog.filter(function(w){ return w.date >= a0 && w.date <= b0; });
     var wMin = wl.reduce(function(a,w){ return a + (w.duration||0); }, 0);
+    var WG = weekGoal(mon0, gp, wk, ctx, props.yogaFast);
     var totM = ylog.reduce(function(a,w){ return a + (w.duration||0); }, 0);
     var gymWeek = [0,1,2,3,4,5,6].map(function(i){ return ymd(addDays(mon0,i)); }).filter(function(k){ return gymDone(k, wk); }).length;
     var weeks = [];
@@ -678,9 +693,10 @@
         var aside = h('div', { style:{ flex:'1 1 240px', minWidth:0, display:'flex', flexDirection:'column', gap:'16px' } },
           h('div', { style:{ background:'#FFF', borderRadius:'20px', padding:'20px', boxShadow:'0 0 0 1px #ECE4D8' } },
             h('p', { style:{ margin:0, fontSize:'12px', fontWeight:600, letterSpacing:'.06em', textTransform:'uppercase', color:GRA } }, 'Veckomål yoga'),
-            h('p', { style:{ margin:'8px 0 0', fontSize:'28px', fontWeight:600 } }, wMin, h('span', { style:{ fontSize:'14px', fontWeight:500, color:GRA } }, ' av ' + WEEK_GOAL + ' min')),
-            h('div', { style:{ height:'8px', borderRadius:'999px', background:'#ECE6DA', marginTop:'10px', overflow:'hidden' } }, h('div', { style:{ width:Math.min(100, Math.round(wMin / WEEK_GOAL * 100)) + '%', height:'100%', background:BLA } })),
-            h('p', { style:{ margin:'10px 0 0', fontSize:'13px', color:GRA, lineHeight:1.45 } }, 'Legs up the wall räknas som yoga. ' + gymWeek + ' gympass hittills i veckan.')),
+            h('p', { style:{ margin:'8px 0 0', fontSize:'28px', fontWeight:600 } }, wMin, h('span', { style:{ fontSize:'14px', fontWeight:500, color:GRA } }, ' av ' + WG + ' min')),
+            h('div', { style:{ height:'8px', borderRadius:'999px', background:'#ECE6DA', marginTop:'10px', overflow:'hidden' } }, h('div', { style:{ width:Math.min(100, Math.round(wMin / WG * 100)) + '%', height:'100%', background:BLA } })),
+            h('p', { style:{ margin:'10px 0 0', fontSize:'13px', color:GRA, lineHeight:1.45 } }, (props.yogaFast ? 'Fast mål.' : 'Målet följer planen, så det ändras när du byter pass.') + ' Legs up the wall räknas som yoga. ' + gymWeek + ' gympass hittills i veckan.'),
+            props.onYogaFast ? h('button', { type:'button', onClick:function(){ props.onYogaFast(!props.yogaFast); }, style:{ marginTop:'8px', padding:0, border:'none', background:'none', color:BLA, fontWeight:600, fontSize:'13px', cursor:'pointer' } }, props.yogaFast ? 'Låt målet följa planen' : 'Använd fast mål, ' + WEEK_GOAL + ' min') : null),
           h('div', { style:{ background:'#FFF', borderRadius:'20px', padding:'20px', boxShadow:'0 0 0 1px #ECE4D8' } },
             h('p', { style:{ margin:0, fontSize:'12px', fontWeight:600, letterSpacing:'.06em', textTransform:'uppercase', color:GRA } }, 'Varje dag'),
             h('ul', { style:{ margin:'10px 0 0', padding:0, listStyle:'none', fontSize:'14px', lineHeight:1.8, color:'#3D3A35' } },
@@ -748,7 +764,7 @@
 
       // veckogenomgång
      tab !== 'mal' ? null :  (function(){
-        var R = weekReview(props.ouraData, wk, props.dayLogs, gp);
+        var R = weekReview(props.ouraData, wk, props.dayLogs, gp, props.yogaFast);
         if (!R) return null;
         var W = R.W, dMin = W.min - R.P.min;
         var f = function(x, m){ return x == null ? '–' : x.toFixed(m.d).replace('.', ',') + m.u; };
@@ -757,7 +773,7 @@
             h('h3', { className:'text-lg font-bold text-gray-800' }, 'Veckogenomgång'),
             h('p', { className:'text-xs text-gray-400' }, 'Vecka ' + isoWeek(R.mon) + (R.sunday ? ' · hittills' : '') + ' · ' + dm(R.mon) + ' till ' + dm(addDays(R.mon,6)))),
           h('p', { className:'text-xs font-bold uppercase tracking-wider text-gray-400 mt-3 mb-1' }, 'Gjort'),
-          h('p', { className:'text-sm text-gray-700' }, W.days + ' av 7 dagar med yoga, ' + W.min + ' min (mål ' + WEEK_GOAL + ')' + (R.P.passes ? ', ' + (dMin >= 0 ? '+' : '') + dMin + ' min mot veckan före' : '') + '. Gym ' + W.gym + ', meditation ' + W.med + ' av 7, yogastyrka ' + W.styrka + '.'),
+          h('p', { className:'text-sm text-gray-700' }, W.days + ' av 7 dagar med yoga, ' + W.min + ' min (mål ' + W.goal + ')' + (R.P.passes ? ', ' + (dMin >= 0 ? '+' : '') + dMin + ' min mot veckan före' : '') + '. Gym ' + W.gym + ', meditation ' + W.med + ' av 7, yogastyrka ' + W.styrka + '.'),
           h('p', { className:'text-xs font-bold uppercase tracking-wider text-gray-400 mt-3 mb-1' }, 'Oura mot dina fyra veckor före'),
           h('div', { className:'grid grid-cols-2 sm:grid-cols-4 gap-2' }, R.met.map(function(x){
             var small = x.d == null || Math.abs(x.d) < (x.m.k === 'stress_high_min' ? 10 : x.m.k === 'sleep_score' ? 1 : 0.5);
@@ -776,7 +792,7 @@
         var I = insights(props.ouraData, wk, props.dayLogs);
         if (!I.total) return null;
         var f1 = function(x, dec){ return x == null ? '–' : x.toFixed(dec || 0).replace('.', ','); };
-        var pct = Math.min(100, Math.round(wMin / WEEK_GOAL * 100)), share = Math.round(I.done / I.total * 100);
+        var pct = Math.min(100, Math.round(wMin / WG * 100)), share = Math.round(I.done / I.total * 100);
         var g14tot = I.g14.flow + I.g14.stretch + I.g14.styrka;
         var typed = I.types.filter(function(r){ return r.n >= 5 && r.sleep != null; });
         var best = typed.slice().sort(function(a,b){ return b.sleep - a.sleep; }), M = I.med, E = I.eve;
@@ -812,7 +828,7 @@
           h('div', { className:'grid grid-cols-2 sm:grid-cols-4 gap-2' },
             tile('Dagar med yoga', share + ' %', I.done + ' av ' + I.total + ' sedan start'),
             tile('Svit', streak + ' d', 'längsta ' + I.longest + ' dagar'),
-            tile('Veckan', wMin + ' min', 'mål ' + WEEK_GOAL + ' min', bar(pct, pct >= 100 ? 'bg-emerald-500' : 'bg-indigo-500')),
+            tile('Veckan', wMin + ' min', 'mål ' + WG + ' min', bar(pct, pct >= 100 ? 'bg-emerald-500' : 'bg-indigo-500')),
             tile('Yogastyrka', I.g14.styrka + ' min', 'senaste 14 dagarna')),
           sub('Balans, senaste 14 dagarna'),
           g14tot ? h('div', { className:'flex h-3 rounded-full overflow-hidden bg-gray-100' },
@@ -1003,5 +1019,5 @@
     return { v:1, generated:new Date().toISOString(), yogaWeek:lv.wk, level:lv.lvl, streak:streak, days:days };
   };
 
-  window.Yoga = { View: View, Today: Today, plan: plan, insights: insights, weekReview: weekReview, level: level, medPlan: medPlan, MED: MED, P: P, GYM: GYM, makeYoga: makeYoga, fromYogaveckan: fromYogaveckan, ymd: ymd, widgetFeed: widgetFeed };
+  window.Yoga = { planSumma: planSumma, weekGoal: weekGoal, View: View, Today: Today, plan: plan, insights: insights, weekReview: weekReview, level: level, medPlan: medPlan, MED: MED, P: P, GYM: GYM, makeYoga: makeYoga, fromYogaveckan: fromYogaveckan, ymd: ymd, widgetFeed: widgetFeed };
 })();
