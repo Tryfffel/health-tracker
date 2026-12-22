@@ -152,7 +152,7 @@
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
   <link rel="stylesheet" href="glas.css?v=2026122201">
-  <script>window.APP_VERSION = "v22/12 kl 10:55";</script>
+  <script>window.APP_VERSION = "v22/12 kl 11:00";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026122203"></script>
   <script src="yoga.js?v=2026122101"></script>
@@ -3745,7 +3745,7 @@ function WeightStepTracker() {
             h('p', { className: 'text-sm font-semibold text-gray-700 mb-3' }, 'Appen'),
             h('div', { className: 'space-y-4' },
               h('div', null,
-                h('label', { className: 'text-sm font-medium text-gray-700 block mb-1' }, '💉 Wegovy-injektionsdag'),
+                h('label', { className: 'text-sm font-medium text-gray-700 block mb-1' }, 'Injektionsdag'),
                 h('select', { value: appSettings.injectionDay, onChange:function(e){setAppSettings(Object.assign({},appSettings,{injectionDay:parseInt(e.target.value)}));}, className:'w-full px-4 py-3 border rounded-lg outline-none' },
                   [1,2,3,4,5,6,0].map(function(d){ return h('option',{key:d,value:d}, WEEKDAY_NAMES[d].charAt(0).toUpperCase()+WEEKDAY_NAMES[d].slice(1)); })
                 )
@@ -4703,7 +4703,7 @@ function WeightStepTracker() {
       h('div', { className: 'bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-600 rounded-2xl shadow-xl mb-4 p-6 text-white' },
         h('div', { className: 'flex items-start justify-between gap-4' },
           h('div', null,
-            h('p', { className: 'text-pink-200 text-xs font-semibold uppercase tracking-widest mb-1' }, '💉 Wegovy' + (wegovyProtocol && wegovyProtocol.start_date && weeksOn > 0 && weeksOn < 520 ? ' · vecka ' + weeksOn : '')),
+            h('p', { className: 'text-pink-200 text-xs font-semibold uppercase tracking-widest mb-1' }, 'Vikt' + (wegovyProtocol && wegovyProtocol.start_date && weeksOn > 0 && weeksOn < 520 ? ' · vecka ' + weeksOn : '')),
             h('p', { className: 'text-3xl font-black' }, nfv(aktuellDos, 2) + ' mg'),
             h('p', { className: 'text-pink-200 text-sm mt-1' }, 'Nästa dos ' + new Date(nextTue).toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'short' }) + ' · ' + (daysToNext === 0 ? 'idag' : 'om ' + daysToNext + (daysToNext === 1 ? ' dag' : ' dagar')))
           ),
@@ -5094,7 +5094,7 @@ function WeightStepTracker() {
         h('div', { className: 'flex items-center gap-3 px-6 py-4 border-b border-gray-50' },
           h('div', { className: 'w-1 h-8 rounded-full bg-pink-500' }),
           h('div', null,
-            h('h2', { className: 'font-bold text-gray-800' }, 'Viktrespons på Wegovy'),
+            h('h2', { className: 'font-bold text-gray-800' }, 'Viktrespons'),
             h('p', { className: 'text-xs text-gray-400' }, 'Vikt sedan start · rosa streck = dosökning')
           )
         ),
@@ -5329,7 +5329,7 @@ function WeightStepTracker() {
             (dl.midja && dl.hals) ? Row('Midja / hals', dl.midja + ' / ' + dl.hals + ' cm (fett ~' + bodyFatPct(dl.midja, dl.hals, height) + '%)') : null
           ];
         })()),
-        Section('💉 Wegovy', dose ? [
+        Section('Dos', dose ? [
           Row('Dos', dose.dose + ' mg'),
           Row('Biverkningar', dose.side_effects || null),
           Row('Vikt vid dos', dose.weight_at_dose ? dose.weight_at_dose + ' kg' : null),
@@ -5358,7 +5358,7 @@ function WeightStepTracker() {
     { id: 'kropp', label: 'Kropp', views: ['kropp', 'wegovy', 'checkups'], ikon: 'M4 20V11M10 20V5M16 20v-6M2 20h20' },
     { id: 'insikt', label: 'Insikter', views: ['insights', 'aret', 'kallor', 'oura'], ikon: 'M3 12h4l3-7 4 14 3-7h4' }
   ];
-  var VYNAMN = { overview: 'Idag', yoga: 'Veckoplan', workouts: 'Träningskalender', arsmal: 'Mål ' + malAr(), kropp: 'Mått och mål', wegovy: 'Vikt och Wegovy', checkups: 'Provsvar', insights: 'Översikt', aret: 'Året', kallor: 'Källor', oura: 'Oura' };
+  var VYNAMN = { overview: 'Idag', yoga: 'Veckoplan', workouts: 'Träningskalender', arsmal: 'Mål ' + malAr(), kropp: 'Mått och mål', wegovy: 'Vikt', checkups: 'Provsvar', insights: 'Översikt', aret: 'Året', kallor: 'Källor', oura: 'Oura' };
   var aktivGrupp = (HUVUD.find(function(g){ return g.views.indexOf(view) >= 0; }) || {}).id || null;
   var MER = [
     ['history', 'Historik', function(){ setView('history'); }, view === 'history'],
