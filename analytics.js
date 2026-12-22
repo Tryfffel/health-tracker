@@ -1799,5 +1799,131 @@
     }).filter(Boolean);
     return rader.length ? { rader: rader, dagar: N, fran: fran } : null;
   };
+  // ── Veckans insikt (2026-12-22) ────────────────────────────────────────
+  // Senaste 7 dygnen mot de 28 före. Alla kandidater poängsätts och den starkaste visas:
+  //   ändring   = ett mått som avviker tydligt, med det som ändrades samtidigt
+  //   samband   = något du gör som hänger ihop med ett mått i din egen historik (90 dagar)
+  //   sömnmål, vikt och midja = läget mot målen
+  // Det som var veckans insikt för en vecka sedan får lägre poäng, så att samma sak inte upprepas.
+  var tidT = function(m){ m = Math.round(Math.abs(m)); var t = Math.floor(m/60), x = m % 60; return t ? t + ' h' + (x ? ' ' + x + ' min' : '') : x + ' min'; };
+  var stat2 = function(v){ v = v.filter(function(x){ return x != null && !isNaN(x); }); var n = v.length, m = n ? v.reduce(function(a,b){ return a+b; }, 0)/n : null; return { n: n, m: m, v: n > 1 ? v.reduce(function(a,b){ return a+(b-m)*(b-m); }, 0)/(n-1) : 0 }; };
+  A.insiktKandidater = function(ctx, idag) {
+    var od = ctx.ouraData || [], wk = ctx.workouts || [], dl = ctx.dayLogs || {}, ent = ctx.entries || [], malMin = ctx.malMin || 420, ut = [];
+    var by = {}; od.forEach(function(r){ if (r && r.date && r.date <= idag) by[r.date] = r; });
+    var kv = function(r){ var m = klMin(r.bedtime_start); return m == null ? null : m < 720 ? m + 1440 : m; };
+    var natt = function(f){ return function(r){ return r.total_sleep_min >= 120 ? f(r) : null; }; };
+    // dag = måttet gäller hela dygnet, så dagens halvfärdiga rad räknas inte
+    var M = {
+      somn: { f: natt(function(r){ return r.total_sleep_min; }), upp: 1, vikt: 1.2, min: 15, namn: 'Sömnen', t: tidT },
+      djup: { f: natt(function(r){ return r.deep_sleep_min; }), upp: 1, vikt: 1, min: 6, namn: 'Djupsömnen', t: function(v){ return Math.round(v) + ' min'; } },
+      hrv: { f: natt(function(r){ return r.hrv_avg; }), upp: 1, vikt: 1.05, min: 1.5, namn: 'HRV', t: function(v){ return Math.round(v) + ' ms'; } },
+      puls: { f: natt(function(r){ return r.resting_hr; }), upp: -1, vikt: 1, min: 1.5, namn: 'Vilopulsen', t: function(v){ return Math.round(v) + ' slag'; } },
+      form: { f: natt(function(r){ return r.dagsform_score; }), upp: 1, vikt: 0.9, min: 3, namn: 'Dagsformen', t: function(v){ return String(Math.round(v)); } },
+      stress: { f: function(r){ return r.stress_high_min; }, upp: -1, vikt: 1.05, min: 25, dag: 1, namn: 'Stressen', t: function(v){ return Math.round(v) + ' min per dag'; } },
+      steg: { f: function(r){ return r.steps; }, upp: 1, vikt: 0.55, min: 1500, dag: 1, namn: 'Stegen', t: function(v){ return Math.round(v/100)*100 >= 1000 ? (Math.round(v/100)*100).toLocaleString('sv-SE') + ' per dag' : Math.round(v) + ' per dag'; } },
+      lagg: { f: kv, dold: 1 }, upp: { f: function(r){ return klMin(r.bedtime_end); }, dold: 1 }
+    };
+    var per = function(m, a, b){ var v = []; for (var k = a; k <= b; k = kDag(k, 1)) { if (m.dag && k === idag) continue; if (by[k]) v.push(m.f(by[k])); } return stat2(v); };
+    var D = {};
+    Object.keys(M).forEach(function(id){
+      var m = M[id], nu = per(m, kDag(idag, m.dag ? -7 : -6), idag), fo = per(m, kDag(idag, m.dag ? -35 : -34), kDag(idag, m.dag ? -8 : -7));
+      if (nu.n < 5 || fo.n < 14) return;
+      var se = Math.sqrt(fo.v * (1/nu.n + 1/fo.n)) || 1; D[id] = { nu: nu.m, fo: fo.m, d: nu.m - fo.m, t: (nu.m - fo.m)/se };
+    });
+    var antal = function(a, b, f){ var s = {}; wk.forEach(function(w){ if (w && w.date >= a && w.date <= b && f(w)) s[w.date] = 1; }); return Object.keys(s).length; };
+    var gym = function(w){ return w.type === 'Styrketräning'; };
+    var gNu = antal(kDag(idag, -7), kDag(idag, -1), gym), gFo = antal(kDag(idag, -35), kDag(idag, -8), gym) / 4;
+    var kvall = A.getKvall(od, idag, 20, malMin, dl), laggTxt = kvall ? A.klText(kvall.lagg) : null;
+    var lag = function(id){ return D[id] ? D[id].d : 0; };
+    // vad ändrades samtidigt? (samtidighet, inte orsak)
+    var samtidigt = function(id){
+      var o = [];
+      if (id !== 'somn' && Math.abs(lag('somn')) >= 15) o.push('sov du ' + tidT(lag('somn')) + (lag('somn') < 0 ? ' mindre per natt' : ' mer per natt'));
+      if (id === 'somn' || id === 'djup') { if (lag('lagg') >= 12) o.push('lade du dig ' + tidT(lag('lagg')) + ' senare'); if (lag('lagg') <= -12 && lag('somn') > 0) o.push('lade du dig ' + tidT(lag('lagg')) + ' tidigare'); if (lag('upp') <= -12) o.push('gick du upp ' + tidT(lag('upp')) + ' tidigare'); }
+      if (id !== 'stress' && D.stress && Math.abs(lag('stress')) >= 25) o.push('hade du ' + Math.round(Math.abs(lag('stress'))) + ' min ' + (lag('stress') > 0 ? 'mer' : 'mindre') + ' stress per dag');
+      if (id !== 'steg' && D.steg && Math.abs(lag('steg')) >= 2000) o.push('gick du ' + (Math.round(Math.abs(lag('steg'))/100)*100).toLocaleString('sv-SE') + ' steg ' + (lag('steg') > 0 ? 'fler' : 'färre') + ' per dag');
+      if (Math.abs(gNu - gFo) >= 1) o.push('gymmade du ' + gNu + (gNu === 1 ? ' gång' : ' gånger') + ' mot i snitt ' + String(Math.round(gFo*10)/10).replace('.', ',') );
+      return o.slice(0, 2);
+    };
+    var tips = function(id, bra){
+      if (bra) return id === 'steg' ? 'Behåll promenaderna, även när veckan blir full.' : 'Gör likadant nästa vecka, så ser vi om det håller i sig.';
+      if (id === 'somn' || id === 'djup') return laggTxt ? 'Ligg i sängen ' + laggTxt + ' i kväll. Det ger ' + tidT(malMin) + ' sömn.' : 'Lägg dig en kvart tidigare i kväll.';
+      if (id === 'stress') return 'Lägg in tio lugna minuter mitt på dagen och ta Legs up the wall i kväll.';
+      if (id === 'steg') return 'En promenad på 20 minuter om dagen ger ungefär 2 000 steg.';
+      return lag('somn') <= -15 && laggTxt ? 'Börja med sömnen: i sängen ' + laggTxt + ' i kväll.' : 'Välj Lugnare på ett av veckans yogapass och se om det vänder.';
+    };
+    Object.keys(M).forEach(function(id){
+      var m = M[id], x = D[id]; if (m.dold || !x || Math.abs(x.d) < m.min || Math.abs(x.t) < 1.6) return;
+      var bra = x.d * m.upp > 0, s = samtidigt(id), up = x.d > 0;
+      // en sänkning från mycket bra till bra dagsform är inte veckans viktigaste nyhet
+      var okForm = id === 'form' && !bra && x.nu >= 75;
+      ut.push({ id: id, poang: Math.min(5, Math.abs(x.t)) * m.vikt * (bra ? 0.85 : 1) * (okForm ? 0.5 : 1), bra: bra,
+        rubrik: m.namn + ' har ' + (up ? 'gått upp' : 'gått ner') + ' till ' + m.t(x.nu) + (okForm ? ', men är fortfarande bra.' : '.'),
+        varfor: 'Snittet de fyra veckorna före var ' + m.t(x.fo) + '. ' + (s.length ? 'Samma vecka ' + s.join(' och ') + '.' : 'Inget annat i din data ändrades tydligt samtidigt.'),
+        gor: tips(id, bra), vy: id === 'steg' ? 'oura' : 'insights', kort: m.namn + ' ' + (up ? 'upp' : 'ner') + ' till ' + m.t(x.nu) + ', från ' + m.t(x.fo) });
+    });
+    // ── Samband i din egen historik ──
+    var dagar = []; for (var k = kDag(idag, -89); k <= idag; k = kDag(k, 1)) if (by[k]) dagar.push(k);
+    if (dagar.length >= 45) {
+      var medLagg = median(dagar.map(function(d){ return kv(by[d]); }).filter(function(x){ return x != null; })), grLagg = Math.round(medLagg / 15) * 15;
+      var stv = dagar.map(function(d){ return by[d].stress_high_min; }).filter(function(x){ return x != null; }).sort(function(a,b){ return a-b; }), grS = stv[Math.floor(0.75 * stv.length)];
+      var fanns = function(f){ var s = {}; wk.forEach(function(w){ if (w && f(w)) s[w.date] = 1; }); return s; };
+      var gD = fanns(gym), lD = fanns(function(w){ return w.yoga === 'legs-wall' || w.yoga === 'D0LvavdptdM'; });
+      var lStart = Object.keys(lD).sort()[0], gStart = Object.keys(gD).sort()[0];
+      var F = [
+        { id: 'lagg', f: function(d){ var v = kv(by[d]); return v == null ? null : v < grLagg; }, nar: 'när du ligger i sängen före ' + A.klText(grLagg), mot: 'nätter när du lägger dig senare', gor: 'Sikta på att ligga i sängen före ' + A.klText(grLagg) + ' fyra kvällar den här veckan.' },
+        { id: 'stress', f: function(d){ var r = by[kDag(d, -1)]; return r && r.stress_high_min != null ? r.stress_high_min >= grS : null; }, nar: 'natten efter en stressig dag', mot: 'nätter efter andra dagar', gor: 'Ta Legs up the wall de kvällar dagen varit stressig.' },
+        { id: 'steg', f: function(d){ var r = by[kDag(d, -1)]; return r && r.steps != null ? r.steps >= 10000 : null; }, nar: 'natten efter minst 10 000 steg', mot: 'nätter efter dagar med färre steg', gor: 'Försök nå 10 000 steg de dagar du inte gymmar.' },
+        { id: 'gym', f: function(d){ var g = kDag(d, -1); return gStart && g >= gStart ? !!gD[g] : null; }, nar: 'natten efter gym', mot: 'nätter efter dagar utan gym', gor: 'Håll fast vid gymdagarna.' },
+        { id: 'legs', f: function(d){ var g = kDag(d, -1); return lStart && g >= lStart ? !!lD[g] : null; }, nar: 'natten efter Legs up the wall', mot: 'nätter efter kvällar utan', gor: 'Ta Legs up the wall fyra kvällar den här veckan.' }
+      ];
+      // dagsformen är inte med: den räknar redan in gårdagens aktivitet och nattens sömn
+      ['somn','djup','hrv','puls'].forEach(function(id){
+        var m = M[id], v = {}; dagar.forEach(function(d){ v[d] = m.f(by[d]); });
+        // jämför mot de närmaste tio dagarna, så att årstid och långsamma trender inte ser ut som samband
+        var rest = function(d){ if (v[d] == null) return null; var n = []; for (var i = -10; i <= 10; i++) { var q = v[kDag(d, i)]; if (i && q != null) n.push(q); } return n.length >= 8 ? v[d] - n.reduce(function(a,b){ return a+b; }, 0)/n.length : null; };
+        F.forEach(function(f){
+          var ja = [], nej = []; dagar.forEach(function(d){ var g = f.f(d), y = rest(d); if (g == null || y == null) return; (g ? ja : nej).push(y); });
+          var a = stat2(ja), b = stat2(nej); if (a.n < 12 || b.n < 12) return;
+          var d = a.m - b.m, t = d / (Math.sqrt(a.v/a.n + b.v/b.n) || 1); if (Math.abs(t) < 2.8 || Math.abs(d) < m.min) return;
+          var bra = d * m.upp > 0, diff = id === 'somn' || id === 'djup' ? tidT(d) : String(Math.round(Math.abs(d)*10)/10).replace('.', ',') + (id === 'hrv' ? ' ms' : id === 'puls' ? ' slag' : ' poäng');
+          ut.push({ id: id + ':' + f.id, poang: Math.min(5, Math.abs(t)) * 0.75 * m.vikt, bra: bra,
+            rubrik: m.namn + ' är ' + diff + (d > 0 ? ((id === 'somn' || id === 'djup') ? ' längre ' : ' högre ') : ((id === 'somn' || id === 'djup') ? ' kortare ' : ' lägre ')) + f.nar + '.',
+            varfor: 'Jämfört med ' + f.mot + ', räknat på ' + a.n + ' mot ' + b.n + ' nätter de senaste tre månaderna. Ett samband, inget bevis för orsaken.',
+            gor: bra || f.id === 'stress' ? f.gor : f.id === 'steg' ? 'Räkna med lite lägre siffror dagen efter en aktiv dag. Det är väntat och inget att oroa sig för.' : f.id === 'gym' ? 'Ta en lugn kväll efter gymmet.' : f.id === 'lagg' ? 'Håll samma läggtid några kvällar i rad och jämför.' : 'Prova några kvällar utan och jämför.', vy: 'insights',
+            kort: m.namn + ' ' + diff + (d > 0 ? ' mer ' : ' mindre ') + f.nar });
+        });
+      });
+    }
+    if (D.somn && malMin - D.somn.nu >= 15) ut.push({ id: 'mal', poang: Math.min(4, (malMin - D.somn.nu) / 14), bra: false,
+      rubrik: 'Du sov ' + tidT(D.somn.nu) + ' i snitt, ' + tidT(malMin - D.somn.nu) + ' under målet.',
+      varfor: 'På en vecka blir det ' + tidT((malMin - D.somn.nu) * 7) + ' för lite.' + (kvall && kvall.tidigare >= 10 ? ' Inför ' + (kvall.ledig ? 'lediga dagar' : 'vardagar') + ' lägger du dig oftast ' + A.klText(kvall.vanLagg) + '.' : ''),
+      gor: laggTxt ? 'Ligg i sängen ' + laggTxt + ' i kväll.' : 'Lägg dig en kvart tidigare i kväll.', vy: 'insights', kort: 'Sömnen ' + tidT(malMin - D.somn.nu) + ' under målet' });
+    // ── Vikt och midja ihop ──
+    var vS = function(a, b){ return stat2(ent.filter(function(e){ return e && e.date >= a && e.date <= b; }).map(function(e){ return parseFloat(e.weight); })); };
+    var v1 = vS(kDag(idag, -6), idag), v0 = vS(kDag(idag, -34), kDag(idag, -28)), K = function(v){ return String(Math.round(Math.abs(v)*10)/10).replace('.', ','); };
+    var mS = Object.keys(dl).filter(function(d){ return d <= idag && d >= kDag(idag, -50) && dl[d] && parseFloat(dl[d].midja) > 0; }).sort();
+    var mNu = mS.filter(function(d){ return d >= kDag(idag, -10); }).pop(), mFo = mS.filter(function(d){ return d <= kDag(idag, -24); }).pop(), dm = mNu && mFo ? parseFloat(dl[mNu].midja) - parseFloat(dl[mFo].midja) : null;
+    if (v1.n && v0.n) {
+      var dv = v1.m - v0.m;
+      if (dm != null && dm <= -1 && Math.abs(dv) < 0.6) ut.push({ id: 'kropp', poang: 3.2, bra: true, rubrik: 'Vikten står still men midjan minskar.', varfor: 'Midjan är ' + K(dm) + ' cm mindre än för en månad sedan, vikten ' + K(dv) + ' kg ' + (dv < 0 ? 'lägre' : 'högre') + '. Då säger måttbandet mer än vågen.', gor: 'Fortsätt mäta midjan på söndagar.', vy: 'kropp', kort: 'Midjan ' + K(dm) + ' cm mindre på en månad' });
+      else if (dv <= -0.8) ut.push({ id: 'vikt', poang: 1.7, bra: true, rubrik: 'Vikten är ner ' + K(dv) + ' kg på fyra veckor.', varfor: (dm != null && dm < 0 ? 'Midjan har följt med, ' + K(dm) + ' cm mindre. ' : '') + 'Räknat på veckosnitt, så enskilda dagar stör inte.', gor: gNu < 2 ? 'Få in två gympass den här veckan, det hjälper dig att behålla muskler.' : 'Behåll gymmet, det hjälper dig att behålla muskler.', vy: 'kropp', kort: 'Vikten ner ' + K(dv) + ' kg på fyra veckor' });
+      else if (dv >= 0.8) ut.push({ id: 'vikt', poang: 2.4, bra: false, rubrik: 'Vikten är upp ' + K(dv) + ' kg på fyra veckor.', varfor: (dm != null ? 'Midjan har ändrats ' + (dm > 0 ? '+' : dm < 0 ? '\u2212' : '±') + K(dm) + ' cm. ' : '') + 'Räknat på veckosnitt, så enskilda dagar stör inte.', gor: 'Mät midjan på söndag. Den visar om det är fett eller något annat.', vy: 'kropp', kort: 'Vikten upp ' + K(dv) + ' kg på fyra veckor' });
+    }
+    return ut.sort(function(a, b){ return b.poang - a.poang; });
+  };
+  A.getVeckansInsikt = function(ctx, idag) {
+    var forra = A.insiktKandidater(ctx, kDag(idag, -7))[0], c = A.insiktKandidater(ctx, idag);
+    c.forEach(function(x){ if (forra && forra.id === x.id) x.poang *= 0.6; });
+    c.sort(function(a, b){ return b.poang - a.poang; });
+    if (!c.length) {
+      var nat = (ctx.ouraData || []).filter(function(x){ return x && x.date <= idag && x.date > kDag(idag, -7) && x.total_sleep_min >= 120; });
+      if (nat.length < 5) return null;
+      return { topp: { id: 'lugn', poang: 0, bra: true, rubrik: 'En jämn vecka, inget sticker ut.', varfor: 'Du sov ' + tidT(stat2(nat.map(function(x){ return x.total_sleep_min; })).m) + ' i snitt, och sömn, puls, HRV och stress ligger nära dina vanliga nivåer.', gor: 'Fortsätt som du gör.', vy: 'insights' }, fler: [] };
+    }
+    var topp = c[0], sett = {}; sett[topp.id.split(':')[0]] = 1; if (topp.id === 'mal') sett.somn = 1; if (sett.somn) sett.mal = 1;
+    var fler = []; c.slice(1).forEach(function(x){ var b = x.id.split(':')[0]; if (fler.length < 2 && !sett[b]) { sett[b] = 1; if (b === 'mal') sett.somn = 1; if (b === 'somn') sett.mal = 1; fler.push(x); } });
+    return { topp: topp, fler: fler };
+  };
   window.Analytics = A;
 })();

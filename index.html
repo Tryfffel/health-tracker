@@ -152,9 +152,9 @@
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
   <link rel="stylesheet" href="glas.css?v=2026122201">
-  <script>window.APP_VERSION = "v22/12 kl 10:35";</script>
+  <script>window.APP_VERSION = "v22/12 kl 10:55";</script>
   <script src="charts.js"></script>
-  <script src="analytics.js?v=2026122202"></script>
+  <script src="analytics.js?v=2026122203"></script>
   <script src="yoga.js?v=2026122101"></script>
   <script>
   // Laddningsskydd (2026-12-22): Safari visade felsidan när analytics.js inte kom fram.
@@ -1275,6 +1275,10 @@ function WeightStepTracker() {
   const ouraSleepBank = useMemo(function(){ return Analytics.getOuraSleepBank ? Analytics.getOuraSleepBank(ouraData, appSettings.sleepNeed) : null; }, [ouraData, appSettings.sleepNeed]);
   const ouraDaylight = useMemo(function(){ return Analytics.getOuraDaylight ? Analytics.getOuraDaylight(ouraData, entries, appSettings.latitude) : null; }, [ouraData, entries, appSettings.latitude]);
   const recovery = useMemo(function(){ return Analytics.getRecovery ? Analytics.getRecovery(ouraData, dayLogs) : null; }, [ouraData, dayLogs]);
+  const insiktSomnMal = (function(){ var m = yearlyGoal.mal || {}, y = new Date().getFullYear(); return Math.round(((m[y] && +m[y].somn) || (m[y + 1] && +m[y + 1].somn) || 7) * 60); })();
+  const veckansInsikt = useMemo(function(){
+    try { return Analytics.getVeckansInsikt({ ouraData: ouraData, workouts: workouts, dayLogs: dayLogs, entries: entries, malMin: insiktSomnMal }, Yoga.ymd(new Date())); } catch (e) { console.warn('veckans insikt', e); return null; }
+  }, [ouraData, workouts, dayLogs, entries, insiktSomnMal]);
   const topSignals = useMemo(function(){ return Analytics.getTopSignals ? Analytics.getTopSignals({
     ouraHealth: ouraHealth, sleepBank: ouraSleepBank, sleepReg: ouraSleepReg, plateau: plateau,
     ouraData: ouraData, entries: entries, dayLogs: dayLogs, height: height,
@@ -1602,11 +1606,8 @@ function WeightStepTracker() {
           background: fyll || (idag ? '#E3ECF7' : '#F3EEE6'), border: idag ? '2px dashed ' + BLA : 'none', opacity: fram ? 0.6 : 1 } }),
         h('div', { style: { marginTop: '4px', fontWeight: gym ? 600 : 400, color: gym ? BLACK : GRA } }, gym ? 'Gym' : yoga.length ? 'Yoga' : idag ? 'I dag' : '·'));
     });
-    // veckans insikt: det viktigaste som sticker ut
-    var insikt = null;
-    if (arm && arm.n >= 3 && arm.first - arm.last >= 1) insikt = ['Armen har gått från ' + nf1(arm.first, 1) + ' till ' + nf1(arm.last, 1) + ' cm' + (midja && midja.first - midja.last >= 2 ? ' medan midjan krympt.' : '.'), 'Muskler följer gärna med när vikten går ner. Fler gympass och mer protein är det som bromsar det.', 'insights', 'Se måtten'];
-    else if (midja && midja.first - midja.last >= 3) insikt = ['Midjan har krympt ' + nf1(midja.first - midja.last, 1) + ' cm.', 'Det är det mått som säger mest om bukfettet, och det går åt rätt håll.', 'insights', 'Se måtten'];
-    else if (hrvB != null && hrv != null && hrv < hrvB * 0.85) insikt = ['HRV ligger under ditt snitt i natt.', 'Ett lugnare pass i dag gör mer nytta än ett tufft.', 'oura', 'Se Oura'];
+    // veckans insikt: räknas fram i Analytics.getVeckansInsikt (senaste 7 dygnen mot de 28 före)
+    var insikt = veckansInsikt;
     var veckoPass = workouts.filter(function(w){ return w.date >= ymdL(mon); }).length;
     return h('div', { className: 'ren-start', style: { display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '1080px' } },
       // rubrik
@@ -1659,9 +1660,13 @@ function WeightStepTracker() {
             h('button', { onClick: function(){ setView('workouts'); }, style: { padding: '10px 16px', borderRadius: '999px', border: '1px solid #DDD5C7', background: '#FFF', color: BLACK, fontWeight: 600, fontSize: '14px' } }, '+ Logga pass'))),
         insikt ? h('div', { style: { flex: '1 1 300px', minWidth: 0, background: BLACK, color: '#F5F1EA', borderRadius: '20px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '10px' } },
           h('p', { style: { margin: 0, fontSize: '12px', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: '#C9C2B5' } }, 'Veckans insikt'),
-          h('p', { style: { margin: 0, fontWeight: 600, fontSize: '21px', lineHeight: 1.3, color: '#F5F1EA' } }, insikt[0]),
-          h('p', { style: { margin: 0, fontSize: '15px', lineHeight: 1.5, color: '#DDD6C9' } }, insikt[1]),
-          h('button', { onClick: function(){ setView(insikt[2]); }, style: { marginTop: 'auto', alignSelf: 'flex-start', padding: 0, border: 'none', background: 'none', color: '#A9C6EC', fontWeight: 600, fontSize: '14px', cursor: 'pointer' } }, insikt[3] + ' →')) : null),
+          h('p', { style: { margin: 0, fontWeight: 600, fontSize: '21px', lineHeight: 1.3, color: '#F5F1EA' } }, insikt.topp.rubrik),
+          h('p', { style: { margin: 0, fontSize: '15px', lineHeight: 1.5, color: '#DDD6C9' } }, insikt.topp.varfor),
+          h('p', { style: { margin: 0, fontSize: '15px', lineHeight: 1.5, fontWeight: 600, color: '#F5F1EA' } }, insikt.topp.gor),
+          insikt.fler.length ? h('div', { style: { borderTop: '1px solid rgba(245,241,234,0.18)', paddingTop: '10px' } },
+            h('p', { style: { margin: '0 0 4px', fontSize: '12px', fontWeight: 600, color: '#C9C2B5' } }, 'Också den här veckan'),
+            insikt.fler.map(function(x){ return h('p', { key: x.id, style: { margin: '4px 0 0', fontSize: '14px', lineHeight: 1.45, color: '#DDD6C9' } }, x.kort + '.'); })) : null,
+          h('button', { onClick: function(){ setView(insikt.topp.vy); }, style: { marginTop: 'auto', alignSelf: 'flex-start', padding: 0, border: 'none', background: 'none', color: '#A9C6EC', fontWeight: 600, fontSize: '14px', cursor: 'pointer' } }, (insikt.topp.vy === 'oura' ? 'Se Oura' : insikt.topp.vy === 'insights' ? 'Se Insikter' : 'Se Kropp') + ' →')) : null),
       // Plateau warning banner
       plateau ? h('div', { className: 'bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-5 mb-4 shadow-sm' },
         h('div', { className: 'flex items-start gap-3' },
@@ -2830,7 +2835,7 @@ function WeightStepTracker() {
       var st = M[0];
       var stilla = function(m){ return m.d == null || (m.key === 'stress_high_min' ? Math.abs(m.pct) < 10 : m.key === 'sleep_score' ? Math.abs(m.d) < 2 : Math.abs(m.d) < 1.5); };
       var battre = function(m){ return m.d != null && !stilla(m) && (m.upp ? m.d > 0 : m.d < 0); };
-      var rubrik = (st.pct != null && st.pct <= -40) ? 'Stressen har halverats' : (st.pct != null && st.pct <= -15) ? 'Stressen har minskat ' + Math.abs(st.pct) + ' %' : (M.filter(battre)[0] ? M.filter(battre)[0].namn + ' har blivit bättre' : 'Så har det gått sedan yogastarten');
+      var rubrik = (st.pct != null && st.pct <= -40) ? 'Stressen har halverats' : (st.pct != null && st.pct <= -15) ? 'Stressen har minskat ' + Math.abs(st.pct) + ' %' : (st.pct != null && st.pct >= 15) ? 'Stressen har ökat ' + st.pct + ' %' : (M.filter(battre)[0] ? M.filter(battre)[0].namn + ' har blivit bättre' : 'Så har det gått sedan yogastarten');
       var still = M.filter(function(m){ return m.key !== 'stress_high_min' && stilla(m); }).map(function(m){ return m.namn.toLowerCase(); });
       var samre = M.filter(function(m){ return m.d != null && !stilla(m) && !battre(m); }).map(function(m){ return m.namn; });
       var lc = function(n){ return n.indexOf('HRV') === 0 ? n : n.charAt(0).toLowerCase() + n.slice(1); }; var uc = function(t){ return t.charAt(0).toUpperCase() + t.slice(1); };
