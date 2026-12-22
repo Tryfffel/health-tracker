@@ -902,7 +902,7 @@
           h('p', { className:'text-xs font-bold uppercase tracking-wider text-gray-400 mt-4 mb-1' }, 'Natten efter en yogadag mot natten efter en dag utan'),
           enough ? table('Utan yoga', e.without, 'Med yoga', e.after)
             : h('p', { className:'text-sm text-gray-500' }, 'Behöver minst fem nätter i varje grupp. Nu: ' + e.after.length + ' efter yogadagar, ' + e.without.length + ' utan. Kör du yoga nästan varje dag tar den här jämförelsen tid, och jämförelsen ovan säger mer.'),
-          h('p', { className:'text-xs text-gray-400 mt-3' }, e.post.length < 21 ? 'Under tre veckor data sedan start, så siffrorna rör sig mycket. Titta på riktningen när det gått en månad. ' : '', 'Wegovy, säsong, sjukdom och jobbstress påverkar också, så det här visar samband, inte bevis.'));
+          h('p', { className:'text-xs text-gray-400 mt-3' }, e.post.length < 21 ? 'Under tre veckor data sedan start, så siffrorna rör sig mycket. Titta på riktningen när det gått en månad. ' : '', 'Viktnedgång, säsong, sjukdom och jobbstress påverkar också, så det här visar samband, inte bevis.'));
       })(),
 
       // statistik

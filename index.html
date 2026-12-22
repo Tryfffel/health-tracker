@@ -152,10 +152,10 @@
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
   <link rel="stylesheet" href="glas.css?v=2026122201">
-  <script>window.APP_VERSION = "v22/12 kl 11:00";</script>
+  <script>window.APP_VERSION = "v22/12 kl 11:05";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026122203"></script>
-  <script src="yoga.js?v=2026122101"></script>
+  <script src="yoga.js?v=2026122202"></script>
   <script>
   // Laddningsskydd (2026-12-22): Safari visade felsidan när analytics.js inte kom fram.
   // Saknas en fil hämtas den om direkt, innan appen ritas.
@@ -2229,7 +2229,7 @@ function WeightStepTracker() {
             h('p', { className: 'text-xs font-semibold text-gray-500 mb-1' }, 'Effekt per insats'),
             recovery.taggar.map(effektRad)
           ) : null,
-          h('p', { className: 'text-xs text-gray-400 px-6 py-3' }, 'Oura daterar natten efter morgonen den slutar, så en insats på måndag syns i tisdagens siffra — det är den jämförelsen som görs här. Jämförelsen sker bara inom perioden efter att du började, annars hade halva Wegovy-resan räknats som effekt av spikmattan.')
+          h('p', { className: 'text-xs text-gray-400 px-6 py-3' }, 'Oura daterar natten efter morgonen den slutar, så en insats på måndag syns i tisdagens siffra — det är den jämförelsen som görs här. Jämförelsen sker bara inom perioden efter att du började, annars hade halva viktnedgången räknats som effekt av spikmattan.')
         );
       })(),
         null
@@ -5084,7 +5084,7 @@ function WeightStepTracker() {
           taktData.noise ? h('div', { className: 'rounded-xl px-4 py-3 bg-blue-50 border-l-4 border-blue-300' },
             h('p', { className: 'text-sm text-gray-700 font-semibold mb-0.5' }, '🔬 Signal vs brus'),
             h('p', { className: 'text-sm text-gray-600' },
-              'Din vikt fluktuerar ±' + taktData.noise.sd + ' kg från dag till dag (1 std, ' + taktData.noise.n + ' dygnspar) — det är vätska, maginnehåll och salt, inte fett. Den verkliga trenden under Wegovy är ' +
+              'Din vikt fluktuerar ±' + taktData.noise.sd + ' kg från dag till dag (1 std, ' + taktData.noise.n + ' dygnspar) — det är vätska, maginnehåll och salt, inte fett. Den verkliga trenden är ' +
               (taktData.noise.muWeek > 0 ? '+' : '') + taktData.noise.muWeek + ' kg/vecka. Enskilda dagssiffror inom ±' + taktData.noise.sd + ' kg säger nästan ingenting — veckosnittet är sanningen.'
             )
           ) : null
@@ -5248,7 +5248,7 @@ function WeightStepTracker() {
         h('p', { className: 'text-xs text-gray-400 px-6 py-3' }, 'Referensintervallen är allmänna riktvärden — din läkares bedömning gäller. Grön = bra · gul = gränsvärde · röd = förhöjt.')
       ) : h('div', { className: 'bg-white rounded-2xl shadow-md p-8 text-center text-gray-400' },
         h('p', { className: 'text-4xl mb-3' }, '🩺'),
-        h('p', { className: 'text-sm' }, 'Efter din Neko Health-undersökning: öppna deras app, läs av värdena och mata in dem här. Från kontroll två får du automatisk år-för-år-jämförelse — extra intressant under Wegovy-resan (blodfetter och HbA1c brukar förbättras med viktnedgång).')
+        h('p', { className: 'text-sm' }, 'Efter din Neko Health-undersökning: öppna deras app, läs av värdena och mata in dem här. Från kontroll två får du automatisk år-för-år-jämförelse — extra intressant nu när du gått ner i vikt (blodfetter och HbA1c brukar förbättras med viktnedgång).')
       ),
       sorted.length ? h('p', { className: 'text-xs text-gray-400 px-1' }, 'Provsvaren ingår i alla backuper (vanlig, krypterad och moln).') : null
     );
