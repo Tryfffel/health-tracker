@@ -152,9 +152,9 @@
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
   <link rel="stylesheet" href="glas.css?v=2026122201">
-  <script>window.APP_VERSION = "v22/12 kl 06:15";</script>
+  <script>window.APP_VERSION = "v22/12 kl 06:45";</script>
   <script src="charts.js"></script>
-  <script src="analytics.js?v=2026111404"></script>
+  <script src="analytics.js?v=2026122201"></script>
   <script src="yoga.js?v=2026122101"></script>
 </head>
 <body>
@@ -387,7 +387,7 @@ function WeightStepTracker() {
   });   // vilka mått som är bortfiltrerade i måttgrafen — sparas mellan besök
   const setMattDoldSparat = function(o){ setMattDold(o); try { localStorage.setItem('matt-dold', JSON.stringify(o)); } catch(e){} };
   const [mattMal, setMattMal] = useState(function(){
-    try { var o = JSON.parse(localStorage.getItem('matt-mal') || 'null'); return (o && typeof o === 'object') ? o : null; } catch(e) { return null; }
+    try { var o = JSON.parse(localStorage.getItem('matt-mal') || 'null'); if (!localStorage.getItem('arm-ej-mal')) { if (o && o.arm != null) { delete o.arm; localStorage.setItem('matt-mal', JSON.stringify(o)); } localStorage.setItem('arm-ej-mal', '1'); } return (o && typeof o === 'object') ? o : null; } catch(e) { return null; }
   });   // egna målnivåer i cm — null betyder "kör på standardmålen i analytics.js"
   const setMattMalSparat = function(o){ setMattMal(o); try { localStorage.setItem('matt-mal', JSON.stringify(o)); } catch(e){} };
   const [malEdit, setMalEdit] = useState(false);
@@ -2644,7 +2644,7 @@ function WeightStepTracker() {
       var malR = (Analytics.getMattMal ? Analytics.getMattMal(dayLogs, MKEYS, mattMal || Analytics.MATT_MAL || {}) : []).filter(function(g){ return g.mal != null; });
       var klara = malR.filter(function(g){ return g.status === 'klar'; }), fel = malR.filter(function(g){ return g.status === 'felriktning'; });
       var rubrik = (midF != null && midF - midN >= 1) ? 'Midjan har krympt ' + nfS(midF - midN) + ' cm' : (viktF != null && viktF - viktN >= 0.5) ? 'Vikten har gått ner ' + nfS(viktF - viktN) + ' kg' : 'Kropp';
-      var text = malR.length ? (['Inga','Ett','Två','Tre','Fyra','Fem','Sex'][klara.length] || klara.length) + ' av ' + (['noll','ett','två','tre','fyra','fem','sex'][malR.length] || malR.length) + ' mål är nådda.' + (fel.length ? ' ' + fel.map(function(g){ return g.name; }).join(' och ') + (fel.length === 1 ? ' är det enda mått som går åt fel håll.' : ' går åt fel håll.') : '') : null;
+      var text = malR.length === 1 ? (klara.length ? 'Målet för ' + malR[0].name.toLowerCase() + ' är nått.' : fel.length ? malR[0].name + ' går åt fel håll.' : nfS(Math.abs(malR[0].nu - malR[0].mal)) + ' cm kvar till målet för ' + malR[0].name.toLowerCase() + '.') : malR.length ? (['Inga','Ett','Två','Tre','Fyra','Fem','Sex'][klara.length] || klara.length) + ' av ' + (['noll','ett','två','tre','fyra','fem','sex'][malR.length] || malR.length) + ' mål är nådda.' + (fel.length ? ' ' + fel.map(function(g){ return g.name; }).join(' och ') + (fel.length === 1 ? ' är det enda mått som går åt fel håll.' : ' går åt fel håll.') : '') : null;
       // graf
       var VAL = [['vikt','Vikt'],['midja','Midja'],['fett','Kroppsfett'],['arm','Arm'],['ovr','Övriga mått']];
       var val = VAL.some(function(x){ return x[0] === kroppVal; }) ? kroppVal : 'vikt';
@@ -2904,12 +2904,13 @@ function WeightStepTracker() {
     ouraData.forEach(function(r){ if (r && r.steps != null) steg[r.date] = r.steps; });
     var bak = function(n){ var x = new Date(idag); x.setDate(x.getDate() - n); return ymd(x); };
     var snittSteg = function(a, b){ var v = Object.keys(steg).filter(function(k){ return k >= a && k <= b && k < idagK; }).map(function(k){ return steg[k]; }); return v.length ? v.reduce(function(x, z){ return x + z; }, 0) / v.length : null; };
+    var somnSnitt = function(a, b){ var v = ouraData.filter(function(r){ return r && r.date >= a && r.date <= b && r.total_sleep_min > 0; }).map(function(r){ return r.total_sleep_min / 60; }); return v.length ? v.reduce(function(x, z){ return x + z; }, 0) / v.length : null; };
     var pass = function(typ, a, b){ return workouts.filter(function(w){ return w.type === typ && w.date >= a && w.date <= b; }); };
     var tim = function(l){ return l.reduce(function(x, w){ return x + (parseFloat(w.duration) || 0); }, 0) / 60; };
     var matt = function(key){ return Object.keys(dayLogs).filter(function(k){ var v = dayLogs[k] && dayLogs[k][key]; return v != null && v !== '' && !isNaN(parseFloat(v)); }).sort().map(function(k){ return { d: k, v: parseFloat(dayLogs[k][key]) }; }); };
     var kMal = Object.assign({}, Analytics.MATT_MAL || {}, mattMal || {});
     var s90 = snittSteg(bak(90), idagK);
-    var forslag = { gym: 120, yoga: 150, steg: s90 ? Math.max(6000, Math.floor(s90 / 500) * 500) : (appSettings.stepGoal || 8000), midja: kMal.midja || 79, arm: kMal.arm || 33 };
+    var forslag = { gym: 120, yoga: 150, steg: s90 ? Math.max(6000, Math.floor(s90 / 500) * 500) : (appSettings.stepGoal || 8000), midja: kMal.midja || 79, somn: 7.25 };
     var sparat = (yearlyGoal.mal || {})[ar], M = Object.assign({}, forslag, sparat || {});
     var spara = function(nytt){ var alla = Object.assign({}, yearlyGoal.mal || {}); alla[ar] = nytt; setYearlyGoal(Object.assign({}, yearlyGoal, { mal: alla })); };
     var satt = function(key, v){ var n = parseFloat(String(v).replace(',', '.')); var nytt = Object.assign({}, M); nytt[key] = isNaN(n) || n < 0 ? null : n; spara(nytt); };
@@ -2928,23 +2929,23 @@ function WeightStepTracker() {
         }
       } else if (o.snitt) {
         pct = o.nu == null ? 0 : Math.min(100, o.nu / mal * 100); bra = o.nu != null && o.nu >= mal;
-        status = !start ? 'Räknas från 1 januari' : o.nu == null ? 'Väntar på första dagen' : bra ? nf(o.nu - mal) + ' över målet' : nf(mal - o.nu) + ' under målet'; col = !start || o.nu == null ? GRA : bra ? GRON : VARN;
+        status = !start ? 'Räknas från 1 januari' : o.nu == null ? 'Väntar på första dagen' : (o.diff ? o.diff(o.nu - mal) : nf(Math.abs(o.nu - mal))) + (bra ? ' över målet' : ' under målet'); col = !start || o.nu == null ? GRA : bra ? GRON : VARN;
       } else {
         pct = Math.min(100, (o.nu || 0) / mal * 100);
         var diff = (o.nu || 0) - mal * andel; if (start && pct < 100) takt = andel * 100;
         bra = diff >= -(mal / 104);
         status = !start ? 'Räknas från 1 januari' : pct >= 100 ? 'Målet är nått' : Math.abs(diff) < mal / 104 ? 'I takt' : nf(Math.abs(diff), o.dec) + ' ' + o.enh + (diff > 0 ? ' före takten' : ' efter takten'); col = !start ? GRA : bra ? GRON : VARN;
       }
-      if (mal && start) { antal++; if (bra) iTakt++; }
+      if (mal && start && o.nu != null) { antal++; if (bra) iTakt++; }
       var krav = !mal ? null : o.kropp ? (o.nu != null && start ? 'Nu ' + nf(o.nu, 1) + ' cm, började året på ' + nf(o.fran, 1) : null)
-        : o.snitt ? (s90 ? 'Snitt senaste 90 dagarna: ' + nf(s90) : null)
+        : o.snitt ? (o.s90 ? 'Snitt senaste 90 dagarna: ' + nf(o.s90, o.dec) + (o.kort ? ' ' + o.kort : '') : null)
         : (pct >= 100 ? null : 'Kräver ' + nf(Math.max(0, mal - (o.nu || 0)) / veckKvar, 1) + ' ' + o.enh + ' i veckan. Du ligger på ' + nf(o.nyss, 1) + ' senaste 8 veckorna.');
       return h('div', { key: o.key, style: kort },
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' } },
           h('p', { style: { margin: 0, fontWeight: 600, fontSize: '16px' } }, o.namn),
           h('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: GRA } }, 'Mål',
             h('input', { type: 'number', inputMode: 'decimal', min: 0, step: o.steg || 1, value: mal == null ? '' : mal, 'aria-label': 'Mål för ' + o.namn.toLowerCase() + ' ' + ar, onChange: function(e){ satt(o.key, e.target.value); }, className: 'utan-pil', style: { width: '92px', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '10px', border: '1px solid #DDD5C7', background: '#FFF', color: SVART, fontSize: '16px', fontWeight: 600, textAlign: 'right' } }), o.kort)),
-        h('p', { style: { margin: '14px 0 0', fontSize: '32px', fontWeight: 600, lineHeight: 1.1 } }, o.nu == null ? '–' : nf(o.nu, o.dec), h('span', { style: { fontSize: '14px', fontWeight: 500, color: GRA } }, ' ' + (o.kropp ? 'cm, mål ' + nf(mal, 1) : 'av ' + nf(mal) + ' ' + o.enh))),
+        h('p', { style: { margin: '14px 0 0', fontSize: '32px', fontWeight: 600, lineHeight: 1.1 } }, o.nu == null ? '–' : nf(o.nu, o.dec), h('span', { style: { fontSize: '14px', fontWeight: 500, color: GRA } }, ' ' + (o.kropp ? 'cm, mål ' + nf(mal, 1) : 'av ' + nf(mal, o.dec) + ' ' + o.enh))),
         h('div', { style: { position: 'relative', height: '8px', marginTop: '14px' } },
           h('div', { style: { height: '100%', borderRadius: '999px', background: 'rgba(31,29,26,0.08)', overflow: 'hidden' } }, h('div', { style: { width: pct + '%', height: '100%', borderRadius: '999px', background: BLA } })),
           takt != null ? h('span', { title: 'Här borde du vara i dag', style: { position: 'absolute', left: 'calc(' + takt + '% - 1px)', top: '-4px', width: '2px', height: '16px', background: SVART } }) : null),
@@ -2956,9 +2957,9 @@ function WeightStepTracker() {
     var kortLista = [
       kortet({ key: 'gym', namn: 'Gym', mal: M.gym, nu: gymN, enh: 'pass', kort: 'pass', nyss: pass('Styrketräning', v8, idagK).length / 8 }),
       kortet({ key: 'yoga', namn: 'Yoga', mal: M.yoga, nu: yogaT, enh: 'timmar', kort: 'h', nyss: tim(pass('Yoga', v8, idagK)) / 8 }),
-      kortet({ key: 'steg', namn: 'Steg per dag', mal: M.steg, nu: start ? snittSteg(aS, aE) : null, enh: 'i snitt', kort: '', snitt: true, steg: 500 }),
-      kortet(kropp('midja', 'Midja')),
-      kortet(kropp('arm', 'Arm'))
+      kortet({ key: 'steg', namn: 'Steg per dag', mal: M.steg, nu: start ? snittSteg(aS, aE) : null, enh: 'i snitt', kort: '', snitt: true, steg: 500, s90: s90 }),
+      kortet({ key: 'somn', namn: 'Sömn per natt', mal: M.somn, nu: start ? somnSnitt(aS, aE) : null, dec: 2, enh: 'timmar i snitt', kort: 'h', snitt: true, steg: 0.25, s90: somnSnitt(bak(90), idagK), diff: function(d){ return Math.round(Math.abs(d) * 60) + ' min per natt'; } }),
+      kortet(kropp('midja', 'Midja'))
     ];
     return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '1080px', minWidth: 0, color: SVART } },
       h('header', null,
@@ -2966,7 +2967,7 @@ function WeightStepTracker() {
         h('h1', { style: { margin: '6px 0 0', fontWeight: 700, fontSize: '38px', lineHeight: 1.1, letterSpacing: '-0.03em' } }, 'Mål ' + ar + '. ', h('span', { style: { color: '#8E887E', fontWeight: 600 } }, start ? iTakt + ' av ' + antal + ' i takt.' : tillStart === 1 ? 'Startar i morgon.' : 'Startar om ' + tillStart + ' dagar.')),
         h('p', { style: { margin: '8px 0 0', fontSize: '14px', color: GRA } }, 'Ändra siffran i rutan så sparas målet direkt.' + (start ? ' Strecket i stapeln visar var du borde vara i dag.' : ''))),
       !sparat ? h('div', { style: Object.assign({}, kort, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap', padding: '16px 22px' }) },
-        h('p', { style: { margin: 0, fontSize: '14px', lineHeight: 1.5, color: '#3D3A35', flex: '1 1 300px' } }, 'Förslag: gym och yoga är satta efter din plan med marginal, steg efter ditt snitt och måtten efter dina nuvarande mål. De gäller när du sparar dem.'),
+        h('p', { style: { margin: 0, fontSize: '14px', lineHeight: 1.5, color: '#3D3A35', flex: '1 1 300px' } }, 'Förslag: gym och yoga är satta efter din plan med marginal, steg och sömn efter ditt snitt i Oura och midjan efter ditt nuvarande mål. De gäller när du sparar dem.'),
         h('button', { type: 'button', onClick: function(){ spara(M); showToast('Målen för ' + ar + ' är sparade'); }, style: { padding: '11px 20px', borderRadius: '999px', border: 'none', background: SVART, color: '#FFF', fontWeight: 600, fontSize: '14px', cursor: 'pointer' } }, 'Spara förslagen')) : null,
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '16px' } }, kortLista));
   }
