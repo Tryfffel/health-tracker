@@ -1925,5 +1925,75 @@
     var fler = []; c.slice(1).forEach(function(x){ var b = x.id.split(':')[0]; if (fler.length < 2 && !sett[b]) { sett[b] = 1; if (b === 'mal') sett.somn = 1; if (b === 'somn') sett.mal = 1; fler.push(x); } });
     return { topp: topp, fler: fler };
   };
+  // ── Tio år framåt (2026-12-22) ─────────────────────────────────────────
+  // Sex områden som betyder mest på lång sikt. Läge: 'bra' | 'nara' | 'jobba' | 'saknas'. Riktning: 1 bättre, -1 sämre, 0 stilla, null okänd.
+  // Gränser: syreupptagning män 40 till 49 (Cooper-percentiler, Garmins tabell) 38,5 / 42,4 / 46,4. Midja under halva längden (NICE NG246).
+  // Blodtryck ESC 2024 (120/70, 140/90). Armhävningar: Yang m.fl., JAMA Netw Open 2019. Snittfall i kondition omkring 10 % per årtionde (FRIEND).
+  A.STYRKETEST = [['armh','Armhävningar i rad','st'],['stol','Resa sig från stol på 30 sek','st'],['hang','Hänga i stång','sek']];
+  A.getFramtid = function(ctx, idag) {
+    var od = ctx.ouraData || [], dl = ctx.dayLogs || {}, prov = (ctx.checkups || []).filter(function(c){ return c && c.date && c.date <= idag; }).sort(function(a,b){ return b.date.localeCompare(a.date); }), ut = [];
+    var nf = function(v, d){ var m = Math.pow(10, d || 0); return String(Math.round(v*m)/m).replace('.', ','); };
+    var od1 = function(k, a, b){ return stat2(od.filter(function(r){ return r && r.date > a && r.date <= b; }).map(function(r){ return r[k]; })); };
+    var riktn = function(d, tr, upp){ return Math.abs(d) < tr ? 0 : d * upp > 0 ? 1 : -1; };
+    // Kondition
+    var v = od1('vo2max', kDag(idag, -30), idag), v0 = od1('vo2max', kDag(idag, -120), kDag(idag, -60)), x = { id: 'kond', namn: 'Kondition', mal: 'Minst 43 för män 40 till 49' };
+    if (!v.n) { v = od1('vo2max', kDag(idag, -90), idag); }
+    if (v.n) {
+      x.varde = nf(v.m); x.enh = 'VO2max'; x.lage = v.m >= 42.4 ? 'bra' : v.m >= 38.5 ? 'nara' : 'jobba'; x.rikt = v0.n ? riktn(v.m - v0.m, 0.8, 1) : null; x.fran = v0.n ? nf(v0.m) : null;
+      x.pos = Math.max(0.03, Math.min(0.97, (v.m - 30) / 25)); x.gran = (42.4 - 30) / 25;
+      x.text = (v.m >= 46.4 ? 'Bättre än ungefär 80 % av män i din ålder.' : v.m >= 42.4 ? 'Bättre än ungefär 60 % av män i din ålder.' : v.m >= 38.5 ? 'Ungefär som snittet i din ålder.' : 'Under snittet i din ålder.') + ' Faller den som för de flesta är den runt ' + nf(v.m * 0.9) + ' om tio år.';
+      x.gor = 'Ett pass i veckan där du blir riktigt andfådd. Yoga och gym räcker inte för det här.'; x.kalla = 'Oura, uppskattat värde';
+    } else { x.lage = 'saknas'; x.text = 'Oura har inget värde de senaste tre månaderna.'; x.gor = 'Gör Ouras gångtest i Oura-appen.'; }
+    ut.push(x);
+    // Styrka
+    var tD = Object.keys(dl).filter(function(d){ return d <= idag && dl[d] && A.STYRKETEST.some(function(t){ return +dl[d][t[0]] > 0; }); }).sort();
+    x = { id: 'styrka', namn: 'Styrka', mal: 'Lika stark eller starkare varje månad', test: [] };
+    A.STYRKETEST.forEach(function(t){ var h = tD.filter(function(d){ return +dl[d][t[0]] > 0; }); if (h.length) x.test.push({ id: t[0], namn: t[1], enh: t[2], nu: +dl[h[h.length-1]][t[0]], forst: +dl[h[0]][t[0]], n: h.length }); });
+    if (x.test.length) {
+      var ar = x.test.find(function(t){ return t.id === 'armh'; }), jm = x.test.filter(function(t){ return t.n > 1; }), dS = jm.map(function(t){ return (t.nu - t.forst) / t.forst; }), sm = dS.length ? dS.reduce(function(a,b){ return a+b; }, 0)/dS.length : null;
+      var fr = ar || x.test[0]; x.varde = String(fr.nu); x.enh = fr.id === 'armh' ? 'armhävningar' : fr.enh + ', ' + fr.namn.toLowerCase(); x.senast = tD[tD.length-1];
+      x.rikt = sm == null ? null : sm > 0.05 ? 1 : sm < -0.05 ? -1 : 0; x.lage = (x.rikt === -1 || (ar && ar.nu < 10)) ? 'jobba' : (ar && ar.nu > 40) || x.rikt === 1 ? 'bra' : 'nara';
+      if (ar) { x.pos = Math.max(0.03, Math.min(0.97, ar.nu / 60)); x.gran = 40/60; x.mal = 'Över 40 armhävningar, eller bättre än förra gången'; }
+      x.text = x.test.map(function(t){ return t.namn + ': ' + t.nu + ' ' + t.enh + (t.n > 1 ? ' (första gången ' + t.forst + ')' : ''); }).join('. ') + '.';
+      x.gammal = x.senast < kDag(idag, -30); x.gor = x.gammal ? 'Det är över en månad sedan. Gör testet igen.' : x.rikt === -1 ? 'Styrkan sjunker. Lägg gymmet först i veckan och ät mer protein, eller fråga din vårdgivare.' : 'Gör om testet om en månad.';
+    } else { x.lage = 'saknas'; x.text = 'Här finns inget värde än. När vikten går ner är det viktigt att veta att det inte är muskler som försvinner.'; x.gor = 'Gör testet en gång i månaden. Det tar fem minuter.'; }
+    ut.push(x);
+    // Midja
+    var mD = Object.keys(dl).filter(function(d){ return d <= idag && dl[d] && parseFloat(dl[d].midja) > 0; }).sort(), L = ctx.height; x = { id: 'midja', namn: 'Midja', mal: 'Under halva din längd, ' + nf(L/2) + ' cm' };
+    if (mD.length && L > 0) {
+      var m1 = parseFloat(dl[mD[mD.length-1]].midja), m0d = mD.filter(function(d){ return d >= kDag(idag, -120); })[0], kv = m1 / L, d0 = m0d && m0d !== mD[mD.length-1] ? parseFloat(dl[m0d].midja) : null;
+      x.varde = nf(m1, 1); x.enh = 'cm'; x.lage = kv < 0.5 ? 'bra' : kv < 0.6 ? 'nara' : 'jobba'; x.rikt = d0 != null ? riktn(m1 - d0, 0.7, -1) : null; x.fran = d0 != null ? nf(d0, 1) : null;
+      x.pos = Math.max(0.03, Math.min(0.97, 1 - (kv - 0.38) / 0.27)); x.gran = 1 - (0.5 - 0.38) / 0.27;
+      x.text = 'Midjan är ' + nf(kv * 100) + ' % av din längd. ' + (kv < 0.5 ? 'Det är inom det friska området.' : 'Under 50 % är målet.'); x.gor = kv < 0.5 ? 'Håll den här. Mät varje söndag, även när målvikten är nådd.' : nf(m1 - L * 0.5 + 0.1, 1) + ' cm kvar till gränsen.';
+    } else { x.lage = 'saknas'; x.text = 'Inget midjemått loggat.'; x.gor = 'Mät midjan på söndag.'; }
+    ut.push(x);
+    // Sömn
+    var nt = function(a, b){ return stat2(od.filter(function(r){ return r && r.date > a && r.date <= b && r.total_sleep_min >= 120; }).map(function(r){ return r.total_sleep_min; })); };
+    var s1 = nt(kDag(idag, -30), idag), s0 = nt(kDag(idag, -120), kDag(idag, -60)); x = { id: 'somn', namn: 'Sömn', mal: 'Minst 7 timmar per natt' };
+    if (s1.n >= 7) { x.varde = tidT(s1.m); x.enh = 'per natt'; x.lage = s1.m >= 420 ? 'bra' : s1.m >= 390 ? 'nara' : 'jobba'; x.rikt = s0.n >= 14 ? riktn(s1.m - s0.m, 10, 1) : null; x.fran = s0.n >= 14 ? tidT(s0.m) : null; x.pos = Math.max(0.03, Math.min(0.97, (s1.m - 300) / 240)); x.gran = 120/240;
+      x.text = s1.m >= 420 ? 'Snittet de senaste 30 nätterna når sju timmar.' : 'Snittet de senaste 30 nätterna är ' + tidT(420 - s1.m) + ' under sju timmar.'; x.gor = s1.m >= 420 ? 'Behåll läggtiden.' : 'Följ läggtiden på startsidan på vardagarna. Helgerna sköter sig redan.'; if (s1.m < 420 && x.id) { var hel = stat2(od.filter(function(r){ return r && r.date > kDag(idag, -30) && r.date <= idag && r.total_sleep_min >= 120 && A.arLedig(r.date); }).map(function(r){ return r.total_sleep_min; })); if (!(hel.n >= 4 && hel.m >= 420)) x.gor = 'Följ läggtiden på startsidan.'; }
+    } else { x.lage = 'saknas'; x.text = 'För få nätter från Oura.'; x.gor = 'Bär ringen på natten.'; }
+    ut.push(x);
+    var senP = function(ks){ var c = prov.filter(function(c){ return ks.every(function(k){ return c[k] != null && c[k] !== '' && !isNaN(parseFloat(c[k])); }); }); return c; };
+    var gammalt = function(d){ return d < kDag(idag, -365); };
+    // Blodtryck
+    var bt = senP(['sys','dia']); x = { id: 'bt', namn: 'Blodtryck', mal: 'Under 120/70' };
+    if (bt.length) { var sy = parseFloat(bt[0].sys), di = parseFloat(bt[0].dia); x.varde = nf(sy) + '/' + nf(di); x.enh = 'mmHg'; x.lage = sy >= 140 || di >= 90 ? 'jobba' : sy >= 120 || di >= 70 ? 'nara' : 'bra'; x.rikt = bt[1] ? riktn(sy - parseFloat(bt[1].sys), 5, -1) : null; x.fran = bt[1] ? nf(bt[1].sys) + '/' + nf(bt[1].dia) : null; x.senast = bt[0].date;
+      x.pos = Math.max(0.03, Math.min(0.97, 1 - (sy - 100) / 60)); x.gran = 1 - 20/60; x.text = x.lage === 'bra' ? 'Under gränsen för förhöjt.' : x.lage === 'nara' ? 'Räknas som något förhöjt i de europeiska riktlinjerna från 2024. Det är vanligt.' : 'Över gränsen för högt blodtryck.';
+      x.gor = x.lage === 'jobba' ? 'Ta om det i lugn och ro och kontakta vården om det ligger kvar.' : gammalt(bt[0].date) ? 'Mätningen är över ett år gammal. Ta en ny.' : 'Mät igen vid nästa kontroll.';
+    } else { x.lage = 'saknas'; x.text = 'Inget blodtryck loggat.'; x.gor = 'Mät på ett apotek eller vid nästa kontroll.'; }
+    ut.push(x);
+    // Blodvärden
+    var hb = senP(['hba1c']), ld = senP(['ldl']); x = { id: 'blod', namn: 'Blodvärden', mal: 'HbA1c under 42 och LDL under 3,0' };
+    if (hb.length || ld.length) { var h1 = hb.length ? parseFloat(hb[0].hba1c) : null, l1 = ld.length ? parseFloat(ld[0].ldl) : null, ej = (h1 != null && h1 >= 48) || (l1 != null && l1 >= 4.1), na = (h1 != null && h1 >= 42) || (l1 != null && l1 >= 3); x.varde = l1 != null ? nf(l1, 1) : nf(h1); x.enh = l1 != null ? 'LDL' : 'HbA1c'; x.lage = ej ? 'jobba' : na ? 'nara' : 'bra'; x.senast = (ld[0] || hb[0]).date;
+      x.rikt = ld.length > 1 ? riktn(l1 - parseFloat(ld[1].ldl), 0.2, -1) : hb.length > 1 ? riktn(h1 - parseFloat(hb[1].hba1c), 2, -1) : null; x.fran = ld.length > 1 ? nf(ld[1].ldl, 1) : null;
+      if (l1 != null) { x.pos = Math.max(0.03, Math.min(0.97, 1 - (l1 - 1) / 4.5)); x.gran = 1 - 2/4.5; }
+      x.text = [l1 != null ? 'LDL ' + nf(l1, 1) + ' mmol/L' : null, h1 != null ? 'HbA1c ' + nf(h1) + ' mmol/mol' : null].filter(Boolean).join(', ') + '. Vilken nivå som är rätt för dig avgör läkaren.'; x.gor = gammalt(x.senast) ? 'Provet är över ett år gammalt. Ta ett nytt.' : na || ej ? 'Ta upp det med din läkare.' : 'Ett prov om året räcker för att följa riktningen.';
+    } else { x.lage = 'saknas'; x.text = 'Inga blodvärden loggade.'; x.gor = 'Lägg in värdena från din senaste kontroll under Provsvar.'; }
+    ut.push(x);
+    var P = { jobba: 0, saknas: 1, nara: 2, bra: 3 }, forst = ut.slice().sort(function(a,b){ return P[a.lage] - P[b.lage] || (a.rikt == null ? 0 : a.rikt) - (b.rikt == null ? 0 : b.rikt); })[0];
+    var antal = function(l){ return ut.filter(function(y){ return y.lage === l; }).length; };
+    return { omraden: ut, bra: antal('bra'), nara: antal('nara'), jobba: antal('jobba'), saknas: antal('saknas'), forst: forst.lage === 'bra' ? null : forst };
+  };
   window.Analytics = A;
 })();

@@ -152,9 +152,9 @@
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
   <link rel="stylesheet" href="glas.css?v=2026122201">
-  <script>window.APP_VERSION = "v22/12 kl 11:05";</script>
+  <script>window.APP_VERSION = "v22/12 kl 11:45";</script>
   <script src="charts.js"></script>
-  <script src="analytics.js?v=2026122203"></script>
+  <script src="analytics.js?v=2026122204"></script>
   <script src="yoga.js?v=2026122202"></script>
   <script>
   // Laddningsskydd (2026-12-22): Safari visade felsidan när analytics.js inte kom fram.
@@ -881,6 +881,7 @@ function WeightStepTracker() {
     if (!r.ok) throw new Error('GitHub ' + r.status);
   };
   const [klarPass, setKlarPass] = useState(null);
+  const [styrkeF, setStyrkeF] = useState(null);
   const [feDatum, setFeDatum] = useState('2026-11-02');
   const [feDagar, setFeDagar] = useState('vardag');
   const cloudSync = async function(manual) {
@@ -2940,6 +2941,56 @@ function WeightStepTracker() {
             h('td', { style: Object.assign({}, td, { fontWeight: 600 }) }, varde(x, x.efter)),
             h('td', { style: Object.assign({}, td, { color: x.battre === true ? GRON : x.battre === false ? VARN : GRA }) }, andr(x))); }))),
         h('p', { style: { margin: '12px 0 0', fontSize: '12px', lineHeight: 1.5, color: GRA } }, 'Snitt för upp till ' + fe.dagar + ' dagar på var sida. Tabellen visar vad som ändrats, inte varför. Jobb, årstid och annat spelar också in.')));
+  }
+  // ── Tio år framåt: de sex områden som betyder mest på lång sikt ──
+  function renderFramat() {
+    var F = Analytics.getFramtid({ ouraData: ouraData, dayLogs: dayLogs, checkups: checkups, height: height }, todayStr());
+    var GRA = '#6B665E', BLA = '#2B5C9E', SVART = '#1F1D1A', GRON = '#3E8A5E', VARN = '#B5532A', GUL = '#C98E1E';
+    var kort = { background: '#FFFFFF', borderRadius: '20px', padding: '22px', boxShadow: '0 0 0 1px #ECE4D8', minWidth: 0, boxSizing: 'border-box' };
+    var knapp = { padding: '11px 18px', borderRadius: '999px', border: 'none', background: SVART, color: '#FFF', fontWeight: 600, fontSize: '14px', cursor: 'pointer' };
+    var L = { bra: ['Bra', GRON], nara: ['Nära', GUL], jobba: ['Behöver jobb', VARN], saknas: ['Saknas', GRA] };
+    var dat = function(k){ return new Date(k + 'T12:00:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' }); };
+    var ord = ['noll','ett','två','tre','fyra','fem','sex'];
+    var spara = function(){
+      var d = todayStr(), nx = Object.assign({}, dayLogs), rad = Object.assign({}, nx[d] || {}), n = 0;
+      Analytics.STYRKETEST.forEach(function(t){ var v = parseInt(styrkeF[t[0]], 10); if (v > 0 && v < 1000) { rad[t[0]] = v; n++; } });
+      if (!n) { showToast('Fyll i minst ett värde', 'error'); return; }
+      nx[d] = rad; saveDayLogs(nx); setStyrkeF(null); showToast('Styrketestet är sparat');
+    };
+    var omr = function(x){
+      var l = L[x.lage], pil = x.rikt == null ? null : x.rikt > 0 ? ['Blir bättre', GRON] : x.rikt < 0 ? ['Blir sämre', VARN] : ['Ligger still', GRA];
+      return h('section', { key: x.id, style: Object.assign({}, kort, { display: 'flex', flexDirection: 'column', gap: '10px' }) },
+        h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' } },
+          h('h2', { style: { margin: 0, fontSize: '16px', fontWeight: 600, color: SVART } }, x.namn),
+          h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: l[1], whiteSpace: 'nowrap' } }, h('span', { 'aria-hidden': 'true', style: { width: '8px', height: '8px', borderRadius: '50%', background: l[1] } }), l[0])),
+        x.varde ? h('p', { style: { margin: 0, fontSize: '34px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.1, color: SVART } }, x.varde, h('span', { style: { fontSize: '14px', fontWeight: 500, letterSpacing: 0, color: GRA } }, ' ' + x.enh)) : null,
+        x.pos != null ? h('div', { role: 'img', 'aria-label': 'Målet är ' + x.mal, style: { position: 'relative', height: '18px', margin: '2px 0' } },
+          h('div', { style: { position: 'absolute', left: 0, right: 0, top: '7px', height: '4px', borderRadius: '4px', background: 'rgba(31,29,26,0.10)' } }),
+          h('div', { style: { position: 'absolute', left: (x.gran * 100) + '%', right: 0, top: '7px', height: '4px', borderRadius: '4px', background: GRON, opacity: 0.55 } }),
+          h('div', { style: { position: 'absolute', left: 'calc(' + (x.pos * 100) + '% - 7px)', top: '2px', width: '14px', height: '14px', borderRadius: '50%', background: l[1], border: '2px solid #FFF', boxSizing: 'border-box' } })) : null,
+        h('p', { style: { margin: 0, fontSize: '13px', color: GRA } }, 'Mål: ' + (x.id === 'blod' ? x.mal : x.mal.charAt(0).toLowerCase() + x.mal.slice(1)), x.senast ? '. Senast ' + dat(x.senast) : ''),
+        pil ? h('p', { style: { margin: 0, fontSize: '14px', fontWeight: 600, color: pil[1] } }, pil[0], x.fran && x.rikt !== 0 ? h('span', { style: { fontWeight: 400, color: GRA } }, ', var ' + x.fran + (x.id === 'bt' || x.id === 'blod' ? ' förra gången' : ' för tre månader sedan')) : null) : null,
+        h('p', { style: { margin: 0, fontSize: '14px', lineHeight: 1.5, color: '#3D3A35' } }, x.text),
+        h('p', { style: { margin: 'auto 0 0', paddingTop: '10px', borderTop: '1px solid #EFEAE0', fontSize: '14px', lineHeight: 1.5, fontWeight: 600, color: SVART } }, x.gor),
+        x.id === 'styrka' ? (styrkeF ? h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
+            Analytics.STYRKETEST.map(function(t){ return h('label', { key: t[0], style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', fontSize: '14px', color: '#3D3A35' } }, t[1] + ' (' + t[2] + ')',
+              h('input', { type: 'number', inputMode: 'numeric', min: 0, value: styrkeF[t[0]] || '', onChange: function(e){ var o = {}; o[t[0]] = e.target.value; setStyrkeF(Object.assign({}, styrkeF, o)); }, style: { width: '80px', padding: '10px', borderRadius: '10px', border: '1px solid #DDD5C7', background: '#FFF', color: SVART, fontSize: '16px' } })); }),
+            h('p', { style: { margin: 0, fontSize: '13px', lineHeight: 1.45, color: GRA } }, 'Hoppa över det som gör ont, till exempel i axeln. Ett av testerna räcker.'),
+            h('div', { style: { display: 'flex', gap: '8px' } }, h('button', { type: 'button', onClick: spara, style: knapp }, 'Spara'), h('button', { type: 'button', onClick: function(){ setStyrkeF(null); }, style: Object.assign({}, knapp, { background: '#FFF', color: SVART, border: '1px solid #DDD5C7' }) }, 'Avbryt')))
+          : h('button', { type: 'button', onClick: function(){ setStyrkeF({}); }, style: Object.assign({}, knapp, { alignSelf: 'flex-start' }) }, 'Logga styrketest'))
+        : (x.id === 'bt' || x.id === 'blod') ? h('button', { type: 'button', onClick: function(){ setView('checkups'); }, style: { alignSelf: 'flex-start', padding: 0, border: 'none', background: 'none', color: BLA, fontWeight: 600, fontSize: '14px', cursor: 'pointer' } }, 'Provsvar →') : null);
+    };
+    var delar = [F.bra ? ord[F.bra] + ' av sex är bra' : null, F.nara ? ord[F.nara] + ' nära' : null, F.jobba ? ord[F.jobba] + ' behöver jobb' : null, F.saknas ? ord[F.saknas] + ' saknar värde' : null].filter(Boolean).join(', ');
+    return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '1080px', minWidth: 0, color: SVART } },
+      h('header', null,
+        h('h1', { style: { margin: 0, fontWeight: 700, fontSize: '34px', lineHeight: 1.15, letterSpacing: '-0.03em' } }, 'Du om tio år'),
+        h('p', { style: { margin: '8px 0 0', fontSize: '16px', lineHeight: 1.5, color: GRA } }, delar.charAt(0).toUpperCase() + delar.slice(1) + '.')),
+      F.forst ? h('div', { style: Object.assign({}, kort, { background: SVART, color: '#F5F1EA' }) },
+        h('p', { style: { margin: 0, fontSize: '13px', color: '#C9C2B5' } }, 'Det som ger mest just nu'),
+        h('p', { style: { margin: '6px 0 4px', fontSize: '21px', fontWeight: 600, lineHeight: 1.3, color: '#F5F1EA' } }, F.forst.namn),
+        h('p', { style: { margin: 0, fontSize: '15px', lineHeight: 1.5, color: '#DDD6C9' } }, F.forst.gor)) : null,
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '16px' } }, F.omraden.map(omr)),
+      h('p', { style: { margin: 0, fontSize: '12px', lineHeight: 1.6, color: GRA } }, 'Det gröna på skalan är målområdet. Gränserna kommer från NICE (midja), europeiska hjärtläkarförbundet 2024 (blodtryck), Cooper-institutets tabell (kondition) och en studie på 1 104 brandmän (armhävningar). De beskriver grupper, inte just dig, och ersätter inte en läkare.'));
   }
   // ── Året i siffror (2026-12-21) ──
   function renderAret() {
@@ -5356,9 +5407,9 @@ function WeightStepTracker() {
     { id: 'idag', label: 'Idag', views: ['overview'], ikon: 'M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8z' },
     { id: 'plan', label: 'Plan', views: ['yoga', 'workouts', 'arsmal'], ikon: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4' },
     { id: 'kropp', label: 'Kropp', views: ['kropp', 'wegovy', 'checkups'], ikon: 'M4 20V11M10 20V5M16 20v-6M2 20h20' },
-    { id: 'insikt', label: 'Insikter', views: ['insights', 'aret', 'kallor', 'oura'], ikon: 'M3 12h4l3-7 4 14 3-7h4' }
+    { id: 'insikt', label: 'Insikter', views: ['insights', 'framat', 'aret', 'kallor', 'oura'], ikon: 'M3 12h4l3-7 4 14 3-7h4' }
   ];
-  var VYNAMN = { overview: 'Idag', yoga: 'Veckoplan', workouts: 'Träningskalender', arsmal: 'Mål ' + malAr(), kropp: 'Mått och mål', wegovy: 'Vikt', checkups: 'Provsvar', insights: 'Översikt', aret: 'Året', kallor: 'Källor', oura: 'Oura' };
+  var VYNAMN = { overview: 'Idag', yoga: 'Veckoplan', workouts: 'Träningskalender', arsmal: 'Mål ' + malAr(), kropp: 'Mått och mål', wegovy: 'Vikt', checkups: 'Provsvar', insights: 'Översikt', framat: 'Tio år', aret: 'Året', kallor: 'Källor', oura: 'Oura' };
   var aktivGrupp = (HUVUD.find(function(g){ return g.views.indexOf(view) >= 0; }) || {}).id || null;
   var MER = [
     ['history', 'Historik', function(){ setView('history'); }, view === 'history'],
@@ -5455,6 +5506,7 @@ function WeightStepTracker() {
           view === 'history'  ? renderHistory()   : null,
           view === 'settings' ? renderSettings()  : null,
           view === 'oura'     ? renderOura()      : null,
+          view === 'framat'   ? renderFramat()    : null,
           view === 'aret'     ? renderAret()      : null,
           view === 'arsmal'   ? renderArsmal()    : null,
           view === 'kallor'   ? renderKallor()    : null,
