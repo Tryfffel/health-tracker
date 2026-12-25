@@ -551,7 +551,7 @@
     var _s = useState(null), openSwap = _s[0], setOpenSwap = _s[1];
     var _tb = useState('vecka'), tab = _tb[0], setTab = _tb[1];
     var _mo = useState(0), monthOff = _mo[0], setMonthOff = _mo[1];
-    var _vl = useState('flytta'), veckoLage = _vl[0], setVeckoLage = _vl[1];
+    var _vl = useState('dagar'), veckoLage = _vl[0], setVeckoLage = _vl[1];
 
     var cycleGym = function(k){
       var cur = plannedGym(k, gp);
@@ -718,7 +718,7 @@
               h('button', { type:'button', onClick:function(){ setOffset(offset+1); }, 'aria-label':'Nästa vecka', style:{ width:'44px', height:'44px', borderRadius:'12px', border:'1px solid #DDD5C7', background:'#FFF', fontWeight:600, fontSize:'18px', cursor:'pointer' } }, '›'),
               offset !== 0 ? h('button', { type:'button', onClick:function(){ setOffset(0); }, style:{ padding:'0 16px', height:'44px', borderRadius:'999px', border:'1px solid #DDD5C7', background:'#FFF', fontWeight:600, fontSize:'14px', cursor:'pointer', color:BLA } }, 'Till denna vecka') : null,
               h('button', { type:'button', onClick:function(){ setTab('bibliotek'); }, style:{ padding:'0 18px', height:'44px', borderRadius:'999px', border:'none', background:SVART, color:'#FFF', fontWeight:600, fontSize:'14px', cursor:'pointer' } }, '+ Lägg till pass'))),
-          h('div', { role:'group', 'aria-label':'Visning', style:{ display:'flex', gap:'8px' } }, [['flytta','Flytta pass'],['dagar','Dag för dag']].map(function(x){ return h(React.Fragment, { key:x[0] }, chipB(x[1], veckoLage === x[0], function(){ setVeckoLage(x[0]); })); })),
+          h('div', { role:'group', 'aria-label':'Visning', style:{ display:'flex', gap:'8px' } }, [['dagar','Dag för dag'],['flytta','Flytta pass']].map(function(x){ return h(React.Fragment, { key:x[0] }, chipB(x[1], veckoLage === x[0], function(){ setVeckoLage(x[0]); })); })),
           veckoLage === 'flytta' && window.Planera && props.onVecka ? h(window.Planera.Vecka, { key:ymd(mon), data:vecka(mon, props), spara:function(pass){ props.onVecka(mon, pass); }, onKlar:function(pass, k){ if (pass.t === 'gym') props.onToggleGym(k, pass.v); else props.onToggle(k, pass.v); }, lank:function(pass){ return pass.t === 'gym' ? null : Y(pass.v); }, golv:WEEK_GOAL }) : null,
           h('div', { style:{ display:'flex', flexWrap:'wrap', gap:'20px', alignItems:'flex-start' } },
             veckoLage === 'flytta' && window.Planera && props.onVecka ? null : h('div', { 'aria-label':'Veckan dag för dag', style:{ flex:'3 1 520px', minWidth:0, background:'#FFF', borderRadius:'20px', padding:'8px 12px', boxShadow:'0 0 0 1px #ECE4D8' } }, days),
