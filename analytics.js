@@ -1688,6 +1688,23 @@
       if (pick != null) merged[k] = pick;
     });
 
+    // yearlyGoal innehåller även egna vanor och livshjulet. Nyaste sidan vinner per värde,
+    // men inget som bara finns på den andra enheten får försvinna.
+    if (local.yearlyGoal && remote.yearlyGoal) {
+      var ny = remoteNewer ? remote.yearlyGoal : local.yearlyGoal, gam = remoteNewer ? local.yearlyGoal : remote.yearlyGoal, yg = Object.assign({}, ny);
+      Object.keys(gam).forEach(function(k){ if (yg[k] == null) yg[k] = gam[k]; });
+      ['mal','livet'].forEach(function(k){
+        if (!ny[k] || !gam[k]) return;
+        yg[k] = Object.assign({}, ny[k]);
+        Object.keys(gam[k]).forEach(function(d){ yg[k][d] = yg[k][d] == null ? gam[k][d] : k === 'livet' ? Object.assign({}, yg[k][d], Object.keys(gam[k][d]).reduce(function(o, f){ if (yg[k][d][f] == null) o[f] = gam[k][d][f]; return o; }, {})) : yg[k][d]; });
+      });
+      if (Array.isArray(ny.vanor) && Array.isArray(gam.vanor)) {
+        var bort = {}, sett = {}; ny.vanor.concat(gam.vanor).forEach(function(v){ if (v.borta) bort[v.id] = 1; });
+        yg.vanor = ny.vanor.concat(gam.vanor).filter(function(v){ if (sett[v.id]) return false; sett[v.id] = 1; return true; }).map(function(v){ return bort[v.id] && !v.borta ? Object.assign({}, v, { borta: true }) : v; });
+      }
+      merged.yearlyGoal = yg;
+    }
+
     // Sortera datumserier stabilt
     merged.entries.sort(function(x,y){ return new Date(x.date) - new Date(y.date); });
 
@@ -1994,6 +2011,20 @@
     var P = { jobba: 0, saknas: 1, nara: 2, bra: 3 }, forst = ut.slice().sort(function(a,b){ return P[a.lage] - P[b.lage] || (a.rikt == null ? 0 : a.rikt) - (b.rikt == null ? 0 : b.rikt); })[0];
     var antal = function(l){ return ut.filter(function(y){ return y.lage === l; }).length; };
     return { omraden: ut, bra: antal('bra'), nara: antal('nara'), jobba: antal('jobba'), saknas: antal('saknas'), forst: forst.lage === 'bra' ? null : forst };
+  };
+  // ── Veckans fokus: måndag till söndag, fyra av sju. Sömngränsen låses på måndagens data så att målet inte flyttar sig. ──
+  // ctx.grans = låst läggtid från Söndagskollen, om den gjorts.
+  A.getFokus = function(ctx, idag) {
+    var od = ctx.ouraData || [], wk = ctx.workouts || [], w = (new Date(idag + 'T12:00:00').getDay() + 6) % 7, man = kDag(idag, -w), son = kDag(man, 6), by = {};
+    od.forEach(function(r){ if (r && r.date) by[r.date] = r; });
+    var kv = A.getKvall(od.filter(function(r){ return r && r.date <= man; }), man, 12, ctx.malMin || 420, {}), gr = ctx.grans ? +ctx.grans : kv ? Math.round(Math.max(kv.lagg, Math.min(kv.vanLagg - 15, kv.lagg + 45)) / 15) * 15 : 1320;
+    var lagg = 0, steg = 0, legs = {};
+    for (var i = 0; i < 7; i++) { var d = kDag(man, i), n = by[kDag(d, 1)], m = n && n.total_sleep_min >= 120 ? klMin(n.bedtime_start) : null; if (m != null) { if (m < 720) m += 1440; if (m <= gr) lagg++; } if (by[d] && d <= idag && by[d].steps >= 10000) steg++; }
+    wk.forEach(function(x){ if (x && x.date >= man && x.date <= son && (x.yoga === 'legs-wall' || x.yoga === 'D0LvavdptdM')) legs[x.date] = 1; });
+    return { mandag: man, grans: gr, dagarKvar: 7 - w, val: [
+      { id: 'lagg', kort: 'Sömn', rubrik: 'I säng senast ' + A.klText(gr) + ', fyra kvällar', mal: 4, gjort: lagg, kalla: 'Räknas från Oura morgonen efter.' },
+      { id: 'steg', kort: 'Steg', rubrik: '10 000 steg, fyra dagar', mal: 4, gjort: steg, kalla: 'Räknas från Oura.' },
+      { id: 'legs', kort: 'Kvällsro', rubrik: 'Legs up the wall, fyra kvällar', mal: 4, gjort: Object.keys(legs).length, kalla: 'Räknas när du bockar av kvällspasset.' }] };
   };
   window.Analytics = A;
 })();
