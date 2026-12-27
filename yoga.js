@@ -1019,7 +1019,8 @@
         med:{ n:MED[mp.id].n, done:mp.done }
       });
     }
-    var yd = {}; yogaOf(workouts).forEach(function(w){ if (!isEve(w.yoga)) yd[w.date] = 1; });
+    // Samma svit som i appen: Legs up the wall räcker för att hålla den vid liv.
+    var yd = {}; yogaOf(workouts).forEach(function(w){ yd[w.date] = 1; });
     var streak = 0, c = yd[ymd(t)] ? t : addDays(t,-1);
     while (yd[ymd(c)]) { streak++; c = addDays(c,-1); }
     var lv = level(t, workouts);
