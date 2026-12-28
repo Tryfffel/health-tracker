@@ -551,6 +551,7 @@
     var _s = useState(null), openSwap = _s[0], setOpenSwap = _s[1];
     var _tb = useState('vecka'), tab = _tb[0], setTab = _tb[1];
     var _mo = useState(0), monthOff = _mo[0], setMonthOff = _mo[1];
+    var _tl = useState('allt'), toppTid = _tl[0], setToppTid = _tl[1], _ta = useState(false), toppAlla = _ta[0], setToppAlla = _ta[1];
     var _vl = useState('dagar'), veckoLage = _vl[0], setVeckoLage = _vl[1];
 
     var cycleGym = function(k){
@@ -636,6 +637,35 @@
     };
     var pt = asDone(plan(t, gp, wk, ctx), wk);
 
+    // Mest körda pass. Kvällspassen står för sig, annars hade Legs up the wall alltid legat överst.
+    var toppPass = function(){
+      var GRA = '#6B665E', SVART = '#1F1D1A';
+      var chipB = function(txt, on, onClick){ return h('button', { type:'button', onClick:onClick, 'aria-pressed':on, style:{ minHeight:'36px', padding:'0 14px', borderRadius:'999px', border:'1px solid ' + (on ? SVART : '#DDD5C7'), background:on ? SVART : '#FFF', color:on ? '#FFF' : SVART, fontSize:'13px', fontWeight:600, cursor:'pointer' } }, txt); };
+      var fran = toppTid === '30' ? ymd(addDays(t, -29)) : '0', M = {}, kv = 0, tot = 0;
+      wk.forEach(function(w){
+        if (!w || w.type !== 'Yoga' || w.date < fran || w.date > today) return;
+        if (isEve(w.yoga)) { kv++; return; }
+        var id = w.yoga && P[w.yoga] ? w.yoga : null, k = id || 'x:' + (w.comment || 'Annan yoga');
+        if (!M[k]) M[k] = { id:id, n:id ? P[id].n : (w.comment || 'Annan yoga'), antal:0, min:0, sist:'' };
+        M[k].antal++; M[k].min += +w.duration || 0; if (w.date > M[k].sist) M[k].sist = w.date; tot++;
+      });
+      var L = Object.keys(M).map(function(k){ return M[k]; }).sort(function(a,b){ return b.antal - a.antal || (b.sist > a.sist ? 1 : -1); }), mx = L.length ? L[0].antal : 1, visa = toppAlla ? L : L.slice(0, 5);
+      var nar = function(k){ var n = Math.round((new Date(today + 'T12:00:00') - new Date(k + 'T12:00:00')) / 864e5); return n === 0 ? 'i dag' : n === 1 ? 'i går' : n < 14 ? 'för ' + n + ' dagar sedan' : dm(new Date(k + 'T12:00:00')); };
+      return h('section', { 'aria-label':'Mest körda pass', style:{ background:'#FFF', borderRadius:'20px', padding:'22px', boxShadow:'0 0 0 1px #ECE4D8' } },
+        h('div', { style:{ display:'flex', flexWrap:'wrap', justifyContent:'space-between', alignItems:'center', gap:'12px', marginBottom:'16px' } },
+          h('h2', { style:{ margin:0, fontSize:'18px', fontWeight:600, color:SVART } }, 'Mest körda pass'),
+          h('div', { role:'group', 'aria-label':'Period', style:{ display:'flex', gap:'8px' } }, [['allt','Allt'],['30','30 dagar']].map(function(x){ return h(React.Fragment, { key:x[0] }, chipB(x[1], toppTid === x[0], function(){ setToppTid(x[0]); })); }))),
+        !L.length ? h('p', { style:{ margin:0, fontSize:'14px', color:GRA } }, 'Inga yogapass bockade i perioden.') :
+        h('ol', { style:{ listStyle:'none', margin:0, padding:0, display:'grid', gap:'14px' } }, visa.map(function(x, i){ return h('li', { key:x.id || x.n },
+          h('div', { style:{ display:'flex', justifyContent:'space-between', alignItems:'baseline', gap:'12px' } },
+            h('span', { style:{ fontSize:'15px', fontWeight:600, color:SVART, minWidth:0 } }, (i + 1) + '. ', x.id ? h('a', { href:Y(x.id), target:'_blank', rel:'noopener', style:{ color:'inherit', textDecoration:'none' } }, x.n) : x.n),
+            h('span', { style:{ fontSize:'15px', fontWeight:600, color:SVART, whiteSpace:'nowrap' } }, x.antal + (x.antal === 1 ? ' gång' : ' gånger'))),
+          h('div', { 'aria-hidden':true, style:{ height:'8px', borderRadius:'8px', background:'rgba(31,29,26,0.10)', margin:'7px 0 5px', overflow:'hidden' } }, h('div', { style:{ width:Math.max(4, x.antal / mx * 100) + '%', height:'100%', borderRadius:'8px', background:'#2A72DE' } })),
+          h('p', { style:{ margin:0, fontSize:'13px', color:GRA } }, x.min + ' min totalt, senast ' + nar(x.sist))); })),
+        h('div', { style:{ display:'flex', flexWrap:'wrap', justifyContent:'space-between', alignItems:'center', gap:'10px', marginTop:'16px' } },
+          h('p', { style:{ margin:0, fontSize:'13px', color:GRA } }, tot + ' pass' + (kv ? ', plus ' + kv + ' kvällspass' : '')),
+          L.length > 5 ? chipB(toppAlla ? 'Visa färre' : 'Visa alla ' + L.length, false, function(){ setToppAlla(!toppAlla); }) : null));
+    };
     var TABS = [['vecka','Vecka'],['manad','Månad'],['mal','Mål'],['bibliotek','Bibliotek']];
     var Lh = level(t, wk);
     var tillBibliotek = function(){ setTab('bibliotek'); };
@@ -756,6 +786,7 @@
       })(),
 
       // annat pass eller en tidigare dag
+      tab !== 'bibliotek' ? null : toppPass(),
       tab !== 'bibliotek' ? null : h('div', { id:'yoga-bibliotek', className: card + ' p-5' },
         h('div', { className:'flex flex-wrap gap-2 items-center' },
           h('p', { className:'w-full text-xs font-bold uppercase tracking-wider text-gray-400' }, 'Annat pass eller en tidigare dag'),
