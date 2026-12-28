@@ -22,7 +22,7 @@
         h('svg', { width:200, height:200, viewBox:'0 0 200 200', 'aria-hidden':true }, delar.map(function(d, i){ return h('path', { key:i, className:'ia-seg' + (i < k ? ' pa' : ''), d:bage(100,100,88, -90 + i*seg + gapR/2, -90 + (i+1)*seg - gapR/2 - (n === 1 ? .01 : 0)), fill:'none', strokeWidth:bredd, strokeLinecap:'round' }); })),
         h('div', { className:'ia-mitt' }, h('b', null, k), h('span', null, k === n ? 'allt klart' : 'av ' + n + ' klart'))),
       h('div', { style:{ minWidth:0 } }, h('ul', { className:'ia-rader' }, delar.concat(I.bonus).map(rad)),
-        I.byt ? h('div', { className:'ia-byt' }, I.byt.auto ? h('p', { className:'dov' }, 'Passet är anpassat efter natten.') : null, I.byt.val.map(function(x){ return h('button', { key:x.id, type:'button', 'aria-pressed':x.on, onClick:x.valj }, x.namn); }), h('button', { type:'button', onClick:props.onOpen }, 'Annat pass')) : null));
+        I.byt ? h('div', { className:'ia-byt' }, I.byt.auto ? h('p', { className:'dov' }, 'Passet är anpassat efter natten.') : null, I.byt.val.map(function(x){ return h('button', { key:x.id, type:'button', 'aria-pressed':x.on, onClick:x.valj }, x.namn); }), h('button', { type:'button', onClick:props.onOpen }, 'Annat pass')) : props.kansla || null));
     // veckan: en rad per sak, sju dagar
     var rader = [], ser = {};
     props.vecka.forEach(function(v){ v.dag.delar.concat(v.dag.bonus).forEach(function(d){ if (!ser[d.id]) { ser[d.id] = 1; rader.push(d); } }); });

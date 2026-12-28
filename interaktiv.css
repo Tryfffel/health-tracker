@@ -145,10 +145,50 @@
 .band .nal{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#C0322B}
 .band::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,26,48,.6),transparent 22% 78%,rgba(20,26,48,.6));pointer-events:none}
 .so-varde{text-align:center;font-size:66px;font-weight:600;letter-spacing:-.05em;line-height:1;margin-top:22px!important;font-variant-numeric:tabular-nums}.so-varde small{font-size:20px;letter-spacing:0;color:var(--d)}
-@media(max-width:820px){.pv{grid-template-columns:minmax(0,1fr);gap:8px}.pv-dag{min-height:60px;position:relative;padding:8px 8px 8px 66px;gap:5px}.pv-namn{position:absolute;left:12px;top:14px;display:block;padding:0}.pv-namn strong{display:block}.ia .pk{padding:2px 2px 2px 12px}.pk .tx{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pk small{white-space:nowrap}.pk .grepp{width:44px;height:40px}.pv-mal{text-align:left}.so-siff b{font-size:28px}.so-siff span{font-size:13px}@media(prefers-reduced-motion:reduce){.so-kort{animation:none}}
+@media(max-width:820px){.pv{grid-template-columns:minmax(0,1fr);gap:8px}.pv-dag{min-height:60px;position:relative;padding:8px 8px 8px 66px;gap:5px}.pv-namn{position:absolute;left:12px;top:14px;display:block;padding:0}.pv-namn strong{display:block}.ia .pk{padding:2px 2px 2px 12px}.pk .tx{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pk small{white-space:nowrap}.pk .grepp{width:44px;height:40px}.pv-mal{text-align:left}.so-siff b{font-size:28px}.so-siff span{font-size:13px}@media(prefers-reduced-motion:reduce){.so-kort{animation:none}}}
 .ia .pk.last{cursor:default;opacity:.72}.ia .pk.klar b::after{content:" ✓";color:var(--klar)}.ia .pk.last .grepp{visibility:hidden}
 .pv-dag.idag{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--aks) 70%,transparent)}.pv-dag.forbi{opacity:.8}
 .pv-val{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.pv-val button,.pv-val a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px!important;border-radius:22px;background:var(--spar)!important;color:var(--t)!important;font-weight:600;font-size:14px;text-decoration:none}
 .so-prick button{background:none;border:0;padding:0;cursor:pointer}
 html body .ia .pv-huvud h2{font-size:24px!important}html body .so-kort.so-kort .ia h2{font-size:26px!important;line-height:1.2!important}
 html body .band.band.band.band text{fill:#2A2106!important}
+
+/* Dina pass (2026-12-28) */
+.yp{display:grid;gap:20px;min-width:0}.yp>*{min-width:0}
+.ia .yp-stor{font-size:26px;font-weight:600;letter-spacing:-.025em;line-height:1.2;margin-top:8px}.ia .yp-sub{font-size:15px;margin-top:8px;max-width:62ch}
+.yp-fler{list-style:none;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--spar);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px 28px}
+.yp-fler strong{display:block;font-size:15px;font-weight:600;line-height:1.35;margin-bottom:4px}
+.yp-rem{display:flex;gap:4px;height:18px;margin:14px 0 22px}.yp-rem i{border-radius:9px;min-width:8px;flex-basis:0}
+.yp-typer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.ia .yp-tn{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}.yp-tn i{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.ia .yp-min{font-size:32px;font-weight:600;letter-spacing:-.04em;line-height:1.15;margin-top:6px}.yp-min small{font-size:15px;letter-spacing:0;color:var(--d)}
+.ia .yp-ger{font-size:14px;line-height:1.5;margin-top:8px}
+.yp .ia h3{margin:28px 0 14px;font-size:15px;font-weight:600;color:var(--t)}
+.yp-veckor{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:end;text-align:center;font-size:12px;color:var(--d)}
+.yp-veckor b{display:block;font-weight:600;font-size:13px;color:var(--t);margin-bottom:6px}.yp-veckor .st{display:flex;flex-direction:column;gap:2px;max-width:64px;margin:0 auto 8px}.yp-veckor i{border-radius:5px;flex-basis:0;min-height:3px}
+.yp-rad{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--spar)}
+.yp-svar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.yp-svar span{display:block;font-size:13px}.yp-svar strong{font-size:14px;font-weight:600;color:var(--d)}.yp-svar small{display:block;font-size:12.5px;font-weight:400}.yp-svar .bra{color:var(--klar)}.yp-svar .samre{color:var(--varm)}
+.ia .yp-not{font-size:13px;margin-top:14px;max-width:70ch}
+.yp-pass{border-top:1px solid var(--spar)}
+.ia .yp-knapp{display:block;width:100%;text-align:left;padding:14px 0}.yp-pn{display:flex;justify-content:space-between;gap:14px;align-items:baseline;font-size:15px}.yp-pn strong{font-weight:600}.yp-pn em{font-style:normal;white-space:nowrap;color:var(--d);font-size:14px}
+.yp-bar{display:block;height:8px;border-radius:8px;background:var(--spar);margin-top:9px;overflow:hidden}.yp-bar i{display:block;height:100%;border-radius:8px;min-width:8px}
+.yp-info{padding:2px 0 18px;display:grid;gap:12px;font-size:15px;line-height:1.5}.yp-info .yp-svar{padding-top:12px;border-top:1px solid var(--spar)}.yp-info .pv-val{margin-top:0}
+.yp-fot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--spar);min-height:44px}
+.yp-prova{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.yp-prova a{display:grid;gap:3px;padding:16px 18px;border-radius:16px;background:var(--spar);border-left:4px solid;color:var(--t)!important;text-decoration:none}
+@media(max-width:820px){.yp-typer{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.yp-rad{grid-template-columns:minmax(0,1fr)}.ia .yp-stor{font-size:23px}.yp-svar strong{font-size:13px}.yp-veckor{gap:6px}}
+
+/* Musklerna */
+.yp-kropp{display:flex;gap:12px;justify-content:center}.yp-kropp figure{margin:0;flex:1;max-width:250px;text-align:center}.yp-kropp svg{display:block;width:100%;height:auto}.yp-kropp figcaption{font-size:13px;margin-top:6px}
+.yp{--muskel:#7F93B5;--mo:.42;--bas:#8FA3C4;--bo:.3}.tema-glas .yp{--muskel:#E4EEFF;--mo:.24;--bas:#BFD4FF;--bo:.13}
+.yk-ram{position:relative}.yk{color:var(--muskel);opacity:var(--mo);fill:currentColor;stroke:currentColor;stroke-width:4;stroke-linejoin:round;transition:color .35s,opacity .35s}.yk.huvud{stroke-width:9}.yk.tryck{cursor:pointer}.yk-bas{fill:var(--bas);opacity:var(--bo)}.yk-ljus,.yk-vald,.yk-glod{pointer-events:none}.yk-vald{fill:rgba(255,255,255,.18);stroke:#fff;stroke-width:5;filter:drop-shadow(0 0 6px rgba(20,40,90,.6))}
+.yp-mu{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:24px 48px;align-items:center}
+.yp-ml{display:grid;gap:4px}.ia .yp-ml button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:12px;font-size:15px;min-height:44px}.ia .yp-ml button[aria-pressed=true]{background:var(--spar)}.yp-ml .yp-bar{margin-top:7px}
+.ia .yp-lucka,.yp-vald{margin-top:16px;padding:16px 0 0 0;border-top:1px solid var(--spar);font-size:15px;line-height:1.5}.yp-vald a{display:block;padding:9px 0;font-weight:600;color:var(--aks)!important;text-decoration:none}
+.yp-pk{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px 36px;align-items:center;padding:6px 0}.yp-forkl{display:grid;gap:12px}.yp-forkl b{display:flex;align-items:center;gap:8px;font-weight:600}.yp-forkl b i{width:11px;height:11px;border-radius:50%}.yp-forkl span{display:block}
+@media(max-width:820px){.yp-mu,.yp-pk{grid-template-columns:minmax(0,1fr)}.yp-kropp{gap:4px}.yp-kropp figure{max-width:190px}}
+@media(prefers-reduced-motion:reduce){.yk{transition:none}}
+
+/* Klarare glas på Dina pass: mindre oskärpa så att fjället syns, ljus kant och reflex */
+.tema-glas .yp .ia{--bg:linear-gradient(155deg,rgba(150,184,240,.20),rgba(34,54,98,.34) 42%,rgba(12,24,52,.46));--d:rgba(255,255,255,.84);--skugga:inset 0 1.5px 0 rgba(255,255,255,.5),inset 1px 0 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -26px 44px -30px rgba(170,205,255,.32),0 22px 44px rgba(4,10,28,.30);position:relative;overflow:hidden;backdrop-filter:blur(6px) saturate(1.35);-webkit-backdrop-filter:blur(6px) saturate(1.35)}
+.tema-glas .yp .ia::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(118deg,rgba(255,255,255,.17) 0,rgba(255,255,255,.05) 21%,transparent 21.3%,transparent 58%,rgba(255,255,255,.055) 58.3%,rgba(255,255,255,.02) 72%,transparent 72.3%)}
+.tema-glas .yp .ia>*{position:relative}

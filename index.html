@@ -152,17 +152,19 @@
     .tema-prick { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 99px; vertical-align: 0.05em; margin: 0 0.2em; }
   </style>
   <link rel="stylesheet" href="glas.css?v=2026122201">
-  <link rel="stylesheet" href="interaktiv.css?v=2026122501">
-  <script>window.APP_VERSION = "v28/12 kl 18:15";</script>
+  <link rel="stylesheet" href="interaktiv.css?v=2026122802">
+  <script>window.APP_VERSION = "v28/12 kl 18:45";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026122501"></script>
-  <script src="yoga.js?v=2026122801"></script>
-  <script src="interaktiv.js?v=2026122501"></script>
+  <script src="yoga.js?v=2026122802"></script>
+  <script src="interaktiv.js?v=2026122802"></script>
   <script src="planera.js?v=2026122501"></script>
+  <script src="kropp.js?v=2026122802"></script>
+  <script src="pass.js?v=2026122802"></script>
   <script>
   // Laddningsskydd (2026-12-22): Safari visade felsidan när analytics.js inte kom fram.
   // Saknas en fil hämtas den om direkt, innan appen ritas.
-  window.__filer = [['React','react.production.min.js'],['ReactDOM','react-dom.production.min.js'],['SvgLineChart','charts.js'],['Analytics','analytics.js'],['Yoga','yoga.js'],['Interaktiv','interaktiv.js'],['Planera','planera.js']];
+  window.__filer = [['React','react.production.min.js'],['ReactDOM','react-dom.production.min.js'],['SvgLineChart','charts.js'],['Analytics','analytics.js'],['Yoga','yoga.js'],['Interaktiv','interaktiv.js'],['Planera','planera.js'],['YogaPass','pass.js']];
   window.__saknade = function(){ return window.__filer.filter(function(f){ return !window[f[0]]; }); };
   if (!window.React) window.ReactDOM = undefined; // ReactDOM är trasig om den laddades utan React
   window.__saknade().forEach(function(f){ document.write('<script src="' + f[1] + '?om=' + Date.now() + '"><\/script>'); });
@@ -1407,7 +1409,8 @@ function WeightStepTracker() {
       return dagar.filter(function(d){ return dayLogs[d] && dayLogs[d][id]; }).length;
     };
     var a0 = Yoga.ymd(mon), min = workouts.reduce(function(s, w){ return s + (w.type === 'Yoga' && w.date >= a0 && w.date <= k ? w.duration || 0 : 0); }, 0), monN = new Date(mon); monN.setHours(0, 0, 0, 0);
-    return h(Interaktiv.Dag, { idag: vecka[off].dag, vecka: vecka, antal: antal, onOpen: function(){ setView('yoga'); },
+    var gjort = window.YogaPass && workouts.some(function(w){ return w.date === k && w.type === 'Yoga' && !KV[w.yoga]; });
+    return h(Interaktiv.Dag, { idag: vecka[off].dag, kansla: gjort ? h(YogaPass.Kansla, { v: (dayLogs[k] || {}).ykansla, onValj: function(v){ setDayTag(k, 'ykansla', v); } }) : null, vecka: vecka, antal: antal, onOpen: function(){ setView('yoga'); },
       summa: min + ' av ' + Yoga.weekGoal(monN, gymPlan, workouts, { oura: ouraData, dayLogs: dayLogs }, yearlyGoal.yogaFast) + ' min yoga den här veckan',
       onNyVana: function(namn){ setYearlyGoal(Object.assign({}, yearlyGoal, { vanor: allaVanor.concat([{ id: Date.now().toString(36), namn: namn, fran: k }]) })); showToast('Vanan är tillagd'); },
       onBortVana: function(id, namn){ if (window.confirm('Ta bort vanan ' + namn + '?')) setYearlyGoal(Object.assign({}, yearlyGoal, { vanor: allaVanor.map(function(v){ return v.id === id ? Object.assign({}, v, { borta: true }) : v; }) })); } });
