@@ -2,7 +2,7 @@
 .tema-glas { --dis: rgba(255,255,255,.72); --linje: rgba(255,255,255,.16); color-scheme: dark; }
 html:has(.tema-glas), html:has(.tema-glas) body { background: #0B1420 !important; }
 html body .tema-glas.tema-glas.tema-glas { background: transparent !important; color: #fff; }
-.glas-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #0B1420 url(bg-glas.jpg?v=3) center 40% / cover no-repeat; }
+.glas-bg { filter: brightness(.83) saturate(1.08); position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #0B1420 url(bg-glas.jpg?v=3) center 40% / cover no-repeat; }
 .tema-glas > .flex:not(.fixed), .tema-glas > .bara-mobil { position: relative; z-index: 1; }
 .tema-glas > nav.bara-mobil { position: fixed; z-index: 30; }
 html body .tema-glas.tema-glas.tema-glas :is([class~="text-blue-300"], [class~="text-blue-400"], [class~="text-blue-500"], [class~="text-blue-600"], [class~="text-blue-700"], [class~="text-blue-800"], [class~="text-blue-900"], [class~="text-indigo-300"], [class~="text-indigo-400"], [class~="text-indigo-500"], [class~="text-indigo-600"], [class~="text-indigo-700"], [class~="text-indigo-800"], [class~="text-indigo-900"], [class~="text-sky-300"], [class~="text-sky-400"], [class~="text-sky-500"], [class~="text-sky-600"], [class~="text-sky-700"], [class~="text-sky-800"], [class~="text-sky-900"]) { color: #A9C2FF !important; }
@@ -137,3 +137,9 @@ html body .tema-glas.tema-glas.tema-glas > .fixed:not(.inset-0):not(nav) { backg
 html body .tema-glas.tema-glas.tema-glas > .fixed.inset-0 { background: rgba(5,10,20,.6) !important; z-index: 60; }
 html body .tema-glas.tema-glas.tema-glas div[style*="width: 34px"]:is([style*="background: rgb(31, 29, 26)"]) { background: #fff !important; }
 .tema-glas .kort-tilt { transition: transform .25s ease; }
+
+/* Klarare glas i alla kort (2026-12-28): samma recept som .ia i interaktiv.css. Reflexen ligger i bakgrunden, eftersom korten saknar egen klass. */
+html body .tema-glas.tema-glas.tema-glas :is([style*="border-radius: 20px"], [style*="border-radius: 16px"], .bg-white.rounded-xl, .bg-white.rounded-2xl, .bg-gradient-to-br.shadow-xl):not(:is([style*="border-radius: 20px"], [style*="border-radius: 16px"], .bg-white.rounded-xl, .bg-white.rounded-2xl, .bg-gradient-to-br.shadow-xl) *):not(.ia *):not(.fixed *) {
+  background: linear-gradient(118deg,rgba(255,255,255,.09) 0,rgba(255,255,255,.03) 21%,transparent 21.3%,transparent 58%,rgba(255,255,255,.05) 58.3%,rgba(255,255,255,.018) 72%,transparent 72.3%), linear-gradient(155deg,rgba(110,146,210,.16),rgba(34,54,98,.32) 42%,rgba(12,24,52,.48)) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(1.45) brightness(.57); backdrop-filter: blur(6px) saturate(1.45) brightness(.57);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), inset 1px 0 0 rgba(255,255,255,.2), inset 0 0 0 1px rgba(255,255,255,.14), inset 0 -26px 44px -30px rgba(170,205,255,.32), 0 22px 44px rgba(4,10,28,.30) !important; }

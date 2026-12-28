@@ -188,7 +188,7 @@ html body .band.band.band.band text{fill:#2A2106!important}
 @media(max-width:820px){.yp-mu,.yp-pk{grid-template-columns:minmax(0,1fr)}.yp-kropp{gap:4px}.yp-kropp figure{max-width:190px}}
 @media(prefers-reduced-motion:reduce){.yk{transition:none}}
 
-/* Klarare glas på Dina pass: mindre oskärpa så att fjället syns, ljus kant och reflex */
-.tema-glas .yp .ia{--bg:linear-gradient(155deg,rgba(150,184,240,.20),rgba(34,54,98,.34) 42%,rgba(12,24,52,.46));--d:rgba(255,255,255,.84);--skugga:inset 0 1.5px 0 rgba(255,255,255,.5),inset 1px 0 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -26px 44px -30px rgba(170,205,255,.32),0 22px 44px rgba(4,10,28,.30);position:relative;overflow:hidden;backdrop-filter:blur(6px) saturate(1.35);-webkit-backdrop-filter:blur(6px) saturate(1.35)}
-.tema-glas .yp .ia::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(118deg,rgba(255,255,255,.17) 0,rgba(255,255,255,.05) 21%,transparent 21.3%,transparent 58%,rgba(255,255,255,.055) 58.3%,rgba(255,255,255,.02) 72%,transparent 72.3%)}
-.tema-glas .yp .ia>*{position:relative}
+/* Klarare glas: mindre oskärpa så att fjället syns, ljus kant och reflex */
+.tema-glas .ia:not(.ia .ia){--bg:linear-gradient(155deg,rgba(110,146,210,.16),rgba(34,54,98,.32) 42%,rgba(12,24,52,.46));--d:rgba(255,255,255,.84);--skugga:inset 0 1.5px 0 rgba(255,255,255,.5),inset 1px 0 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -26px 44px -30px rgba(170,205,255,.32),0 22px 44px rgba(4,10,28,.30);position:relative;overflow:hidden;backdrop-filter:blur(6px) saturate(1.45) brightness(.57);-webkit-backdrop-filter:blur(6px) saturate(1.45) brightness(.57)}
+.tema-glas .ia:not(.ia .ia)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(118deg,rgba(255,255,255,.09) 0,rgba(255,255,255,.03) 21%,transparent 21.3%,transparent 58%,rgba(255,255,255,.055) 58.3%,rgba(255,255,255,.02) 72%,transparent 72.3%)}
+.tema-glas .ia:not(.ia .ia)>*{position:relative}
