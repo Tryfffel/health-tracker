@@ -153,7 +153,7 @@
   </style>
   <link rel="stylesheet" href="glas.css?v=2026122804">
   <link rel="stylesheet" href="interaktiv.css?v=2026122804">
-  <script>window.APP_VERSION = "v28/12 kl 19:50";</script>
+  <script>window.APP_VERSION = "v29/12 kl 09:00";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026122501"></script>
   <script src="yoga.js?v=2026122802"></script>
@@ -386,7 +386,6 @@ function WeightStepTracker() {
   const [selectedDay, setSelectedDay] = useState(null);
   const [compareWeeks, setCompareWeeks] = useState(4);
   const [bbDay, setBbDay] = useState(null);
-  const [bbOpen, setBbOpen] = useState(false);
   const WEEKDAY_NAMES = ['söndag','måndag','tisdag','onsdag','torsdag','fredag','lördag'];
   const MOOD_EMOJIS = ['😞','😕','😐','🙂','😄'];
   const MOOD_LABELS = ['Tungt','Sådär','Ok','Bra','Toppen'];
@@ -461,7 +460,7 @@ function WeightStepTracker() {
         window.storage.set('oura-data', JSON.stringify(data));
         window.storage.set('oura-last-sync', now);
         window.storage.set('oura-connected', 'true');
-        if (!silent) showToast('💍 Oura synkad — ' + data.length + ' dagar');
+        if (!silent) showToast('Oura synkad, ' + data.length + ' dagar');
         return data;
       })
       .catch(function(err) {
@@ -481,7 +480,7 @@ function WeightStepTracker() {
       return;
     }
     // Med token: trigga själva GitHub-workflowen (hämtar färskt från Oura) och polla tills nytt data landat
-    showToast('⏳ Startar Oura-synk på GitHub — tar ca en minut…');
+    showToast('Hämtar från Oura, tar ungefär en minut');
     fetch('https://api.github.com/repos/Tryfffel/health-tracker/actions/workflows/oura-sync.yml/dispatches', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json' },
@@ -494,7 +493,7 @@ function WeightStepTracker() {
           tries++;
           fetchOuraData(true).then(function(data) {
             if (data && data.length && data[0].date !== startLatest) {
-              showToast('💍 Färsk Oura-data — senaste natt: ' + data[0].date);
+              showToast('Färsk Oura-data, senaste natt: ' + data[0].date);
               setOuraSyncing(false);
             } else if (tries < 15) {
               setTimeout(poll, 6000);
@@ -573,7 +572,7 @@ function WeightStepTracker() {
         tries++;
         fetchOuraData(true).then(function(d2) {
           if (d2 && d2.length && d2[0].date !== startLatest) {
-            showToast('💍 Färsk Oura-data — senaste natt: ' + d2[0].date);
+            showToast('Färsk Oura-data, senaste natt: ' + d2[0].date);
           } else if (tries < 20) {
             setTimeout(poll, 9000);
           }
@@ -1496,10 +1495,10 @@ function WeightStepTracker() {
       var level, headline, advice;
       if (score >= 75 && hrvOk && rhrOk && sleepOk) {
         level = 'green'; headline = 'Grönt ljus 🟢';
-        advice = 'Kroppen är återhämtad — bra dag för ett hårt pass eller att pusha lite extra.';
+        advice = 'Kroppen är återhämtad. Bra dag för ett hårt pass eller att pusha lite extra.';
       } else if (score >= 60 && (hrvOk || rhrOk)) {
         level = 'yellow'; headline = 'Okej form 🟡';
-        advice = 'Normal träning funkar, men lyssna på kroppen — spara maxpasset till en bättre dag.';
+        advice = 'Normal träning funkar, men lyssna på kroppen. Spara maxpasset till en bättre dag.';
       } else {
         level = 'red'; headline = 'Ta det lugnt 🔴';
         advice = 'Kroppen signalerar att den behöver vila. En promenad eller lätt rörlighet räcker idag.';
@@ -1514,7 +1513,7 @@ function WeightStepTracker() {
       if (!hasBb && !dagensForm) return null;
       var col = function(v){ return v >= 70 ? '#3E8A5E' : v >= 45 ? '#C98E1E' : '#CD4A3C'; };
       var ramF = dagensForm ? (dagensForm.level === 'green' ? '#3E8A5E' : dagensForm.level === 'yellow' ? '#C98E1E' : '#CD4A3C') : '#E8E1D6';
-      return h('div', { className: 'bg-white rounded-2xl shadow-md mb-4 p-5 border-t-4', style: { borderTopColor: ramF } },
+      return h('div', { className: 'bg-white rounded-2xl shadow-md p-5 border-t-4', role: 'region', 'aria-label': 'Dagens form', style: { borderTopColor: ramF } },
         h('div', { className: 'flex items-center gap-5 flex-wrap' },
           hasBb ? h('div', { className: 'text-center' },
             h('p', { className: 'text-xs text-gray-400 mb-0.5' }, 'Avvikelse från ditt snitt'),
@@ -1547,7 +1546,7 @@ function WeightStepTracker() {
                   style: { height: (d.v != null ? Math.max(d.v, 4) : 4) + '%', backgroundColor: d.v != null ? col(d.v) : '#E8E1D6', opacity: (i === bb.days.length-1 || bbDay === d.date) ? 1 : 0.45 } });
               })
           ),
-          h('p', { className: 'text-xs text-gray-400 mt-1' }, '14 dagar · klicka en stapel för att se exakt varifrån poängen kom — öppen formel, ingen magi'),
+          h('p', { className: 'text-xs text-gray-400 mt-1' }, '14 dagar · tryck på en stapel för att se varifrån poängen kom'),
           (bb.lang && (bb.lang.varning || bb.lang.battre)) ? (function(){
             var L = bb.lang, nf = function(v){ return String(v).replace('.', ','); };
             var manad = new Date(L.refDatum).toLocaleDateString('sv-SE', { month: 'long' });
@@ -1576,7 +1575,7 @@ function WeightStepTracker() {
                 h('span', { className: 'text-sm text-gray-700' }, NAMN[p.n] || p.n, h('span', { className: 'text-gray-400' }, pos ? ' laddade upp dig' : ' drog ner dig')),
                 h('span', { className: 'text-base font-black ' + (pos ? 'text-emerald-600' : 'text-rose-600') }, (pos ? '+' : '−') + Math.abs(Math.round(p.v)))
               );
-            }) : h('p', { className: 'text-sm text-gray-400 mb-1.5' }, 'En helt neutral dag — inget stack ut åt något håll.'),
+            }) : h('p', { className: 'text-sm text-gray-400 mb-1.5' }, 'En helt neutral dag. Inget stack ut åt något håll.'),
             h('div', { className: 'flex items-center justify-between rounded-lg px-3 py-2 bg-gray-100 mt-1' },
               h('span', { className: 'text-sm font-semibold text-gray-700' }, 'Summa'),
               h('span', { className: 'text-base font-black text-gray-800' }, sel.v + ' %')
@@ -1703,9 +1702,12 @@ function WeightStepTracker() {
                 h('text', { x: 85, y: 92, textAnchor: 'middle', fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: 40, fill: BLACK }, String(bbv)),
                 h('text', { x: 85, y: 116, textAnchor: 'middle', fontFamily: 'Inter, sans-serif', fontSize: 13, fill: GRA }, 'av 100')),
               h('p', { style: { margin: 0, fontSize: '15px', lineHeight: 1.45, textAlign: 'center', color: '#3D3A35' } }, rtxt),
-              batteryCard ? h('button', { onClick: function(){ setBbOpen(!bbOpen); }, style: { border: 'none', background: 'none', color: BLA, fontWeight: 600, fontSize: '13px', cursor: 'pointer', padding: 0 } }, bbOpen ? 'Dölj detaljer' : 'Visa avvikelse från ditt snitt') : null),
-            (bbOpen && batteryCard) ? batteryCard : null);
+              h('div', { style: { marginTop: 'auto', alignSelf: 'stretch', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', paddingTop: '14px', borderTop: '1px solid #ECE4D8' } },
+                h('span', { style: { fontSize: '13px', lineHeight: 1.4, color: GRA } }, ouraSyncing ? 'Hämtar från Oura, tar ungefär en minut' : ouraLatest && ouraLatest.date < todayStr() ? 'Natten saknas, visar ' + new Date(ouraLatest.date + 'T12:00:00').toLocaleDateString('sv-SE', { weekday: 'long' }) : 'Nattens värden är hämtade' + (ouraLastSync && new Date(ouraLastSync).toDateString() === new Date().toDateString() ? ' ' + new Date(ouraLastSync).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }) : '')),
+                h('button', { type: 'button', 'aria-label': 'Synka Oura', onClick: triggerOuraSync, disabled: ouraSyncing, style: { minHeight: '44px', padding: '8px 18px', borderRadius: '999px', border: '1px solid #DDD5C7', background: '#FFF', color: BLA, fontWeight: 600, fontSize: '14px', cursor: 'pointer', opacity: ouraSyncing ? 0.5 : 1 } }, ouraSyncing ? 'Synkar' : 'Synka Oura'))));
         })()),
+      // Dagens form ligger alltid framme, i full bredd så att raden ovanför inte får ett hål
+      batteryCard && (dagensForm || (bodyBattery && bodyBattery.today != null)) ? batteryCard : null,
       renderKvall(),
       // nyckeltal
       tiles.length ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' } }, tiles) : null,
