@@ -192,3 +192,6 @@ html body .band.band.band.band text{fill:#2A2106!important}
 .tema-glas .ia:not(.ia .ia){--bg:linear-gradient(155deg,rgba(110,146,210,.16),rgba(34,54,98,.32) 42%,rgba(12,24,52,.46));--d:rgba(255,255,255,.84);--skugga:inset 0 1.5px 0 rgba(255,255,255,.5),inset 1px 0 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -26px 44px -30px rgba(170,205,255,.32),0 22px 44px rgba(4,10,28,.30);position:relative;overflow:hidden;backdrop-filter:blur(6px) saturate(1.45) brightness(.57);-webkit-backdrop-filter:blur(6px) saturate(1.45) brightness(.57)}
 .tema-glas .ia:not(.ia .ia)::before{content:"";z-index:-1;position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(118deg,rgba(255,255,255,.09) 0,rgba(255,255,255,.03) 21%,transparent 21.3%,transparent 58%,rgba(255,255,255,.055) 58.3%,rgba(255,255,255,.02) 72%,transparent 72.3%)}
 
+
+/* Vanor som eget kort: två spalter på dator */
+@media(min-width:1100px){.ia-vanor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.ia-vanor .ia-vana:nth-child(2){border-top:0;padding-top:0}}

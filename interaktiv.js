@@ -10,11 +10,9 @@
 
   function Dag(props){
     var I = props.idag, delar = I.delar, n = delar.length, k = delar.filter(function(d){ return d.klar; }).length;
-    var _v = useState('dag'), vy = _v[0], setVy = _v[1], _n = useState(''), ny = _n[0], setNy = _n[1], _a = useState(false), andra = _a[0], setAndra = _a[1];
     var forra = useRef(k), _p = useState(false), puls = _p[0], setPuls = _p[1];
     useEffect(function(){ if (k > forra.current) { setPuls(true); var t = setTimeout(function(){ setPuls(false); }, 550); forra.current = k; return function(){ clearTimeout(t); }; } forra.current = k; }, [k]);
     var gap = n > 1 ? Math.min(13, 60 / n) : 0, seg = 360 / n, bredd = n > 8 ? 11 : 15, gapR = gap + (n > 1 ? 4 : 0);
-    var lagg = function(e){ e.preventDefault(); var t = ny.trim(); if (t) { props.onNyVana(t); setNy(''); } };
     var rad = function(d){ return h('li', { key:d.id, className:'ia-rh' }, h('button', { type:'button', className:'ia-rad' + (d.klar ? ' pa' : ''), 'aria-pressed':!!d.klar, 'aria-label':(d.klar ? 'Ta bort bocken för ' : 'Bocka av ') + d.namn, onClick:d.toggle }, h('i', { 'aria-hidden':true }, d.klar ? '✓' : ''), h('span', null, d.namn), h('em', null, d.kort || '')),
       d.href && !d.klar ? h('a', { className:'ia-lank ia-start', href:d.href, target:'_blank', rel:'noopener' }, 'Starta') : h('span', { className:'ia-start' })); };
     var dagvy = h('div', { className:'ia-dag' + (k === n ? ' full' : '') },
@@ -23,21 +21,28 @@
         h('div', { className:'ia-mitt' }, h('b', null, k), h('span', null, k === n ? 'allt klart' : 'av ' + n + ' klart'))),
       h('div', { style:{ minWidth:0 } }, h('ul', { className:'ia-rader' }, delar.concat(I.bonus).map(rad)),
         I.byt ? h('div', { className:'ia-byt' }, I.byt.auto ? h('p', { className:'dov' }, 'Passet är anpassat efter natten.') : null, I.byt.val.map(function(x){ return h('button', { key:x.id, type:'button', 'aria-pressed':x.on, onClick:x.valj }, x.namn); }), h('button', { type:'button', onClick:props.onOpen }, 'Annat pass')) : props.kansla || null));
+    return h('section', { className:'ia' + (puls ? ' ia-puls' : ''), 'aria-label':'Din dag' }, h('div', { className:'ia-topp' }, h('h2', null, 'Din dag')), dagvy);
+  }
+
+  // Vanor: eget kort som alltid är framme. En rad per vana, sju dagar, egna vanor läggs till här.
+  function Vanor(props){
+    var _n = useState(''), ny = _n[0], setNy = _n[1], _a = useState(false), andra = _a[0], setAndra = _a[1], egna = props.vecka.some(function(v){ return v.dag.delar.concat(v.dag.bonus).some(function(d){ return d.egen; }); });
+    var lagg = function(e){ e.preventDefault(); var t = ny.trim(); if (t) { props.onNyVana(t); setNy(''); } };
     // veckan: en rad per sak, sju dagar
     var rader = [], ser = {};
     props.vecka.forEach(function(v){ v.dag.delar.concat(v.dag.bonus).forEach(function(d){ if (!ser[d.id]) { ser[d.id] = 1; rader.push(d); } }); });
     var ORD = { yoga:0, med:1, lunch:2, gym:3, bok:4, dagbok:5, kvall:7 }; rader.sort(function(a,b){ return (ORD[a.id] == null ? 6 : ORD[a.id]) - (ORD[b.id] == null ? 6 : ORD[b.id]); });
     var NAMN = { yoga:'Yoga', med:'Meditation', lunch:'Lunchpass', gym:'Gym', kvall:'Legs up the wall' };
-    var veckovy = h('div', null, rader.map(function(r){ var namn = NAMN[r.id] || r.namn; return h('div', { key:r.id, className:'ia-vana' },
+    var lista = h('div', { className:'ia-vanor' }, rader.map(function(r){ var namn = NAMN[r.id] || r.namn; return h('div', { key:r.id, className:'ia-vana' },
         h('div', { style:{ minWidth:0 } }, h('strong', null, namn), h('p', { className:'rakna' }, r.id === 'gym' ? props.antal(r.id) + ' pass på 30 dagar' : props.antal(r.id) + ' av 30 dagar'), andra && r.egen ? h('button', { type:'button', className:'ia-bort', onClick:function(){ props.onBortVana(r.egen, r.namn); } }, 'Ta bort') : null),
         h('div', { className:'ia-prickar' }, props.vecka.map(function(v){ var d = v.dag.delar.concat(v.dag.bonus).find(function(x){ return x.id === r.id; });
           if (!d) return h('span', { key:v.n, className:'tom', 'aria-hidden':true }, h('i', null));
-          return h('button', { key:v.n, type:'button', disabled:v.fram, 'aria-pressed':!!d.klar, 'aria-label':namn + ', ' + v.n, className:(d.klar ? 'pa ' : '') + (v.idag ? 'idag' : ''), onClick:d.toggle }, h('i', { 'aria-hidden':true }, d.klar ? '✓' : v.n.charAt(0))); }))); }),
-      h('div', { style:{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:'12px', flexWrap:'wrap', marginTop:'12px' } }, h('p', { className:'dov' }, props.summa), h('button', { type:'button', className:'ia-lank ia-knapp', onClick:function(){ setAndra(!andra); } }, andra ? 'Klar' : 'Lägg till vana')),
-      andra ? h('form', { className:'ia-ny', onSubmit:lagg }, h('input', { value:ny, maxLength:30, placeholder:'Till exempel: ingen mobil i sängen', 'aria-label':'Ny vana', onChange:function(e){ setNy(e.target.value); } }), h('button', { type:'submit' }, 'Lägg till')) : null);
-    return h('section', { className:'ia' + (puls ? ' ia-puls' : ''), 'aria-label':'Din dag' },
-      h('div', { className:'ia-topp', style:{ alignItems:'center' } }, h('h2', null, 'Din dag'), h('div', { className:'ia-flik', role:'tablist' }, [['dag','I dag'],['vecka','Veckan']].map(function(x){ return h('button', { key:x[0], type:'button', role:'tab', 'aria-selected':vy === x[0], onClick:function(){ setVy(x[0]); } }, x[1]); }))),
-      vy === 'dag' ? dagvy : veckovy);
+          return h('button', { key:v.n, type:'button', disabled:v.fram, 'aria-pressed':!!d.klar, 'aria-label':namn + ', ' + v.n, className:(d.klar ? 'pa ' : '') + (v.idag ? 'idag' : ''), onClick:d.toggle }, h('i', { 'aria-hidden':true }, d.klar ? '✓' : v.n.charAt(0))); }))); }));
+    return h('section', { className:'ia', 'aria-label':'Vanor' },
+      h('div', { className:'ia-topp', style:{ alignItems:'center' } }, h('h2', null, 'Vanor'), h('button', { type:'button', className:'ia-lank ia-knapp', 'aria-expanded':andra, onClick:function(){ setAndra(!andra); } }, andra ? 'Klar' : 'Lägg till vana')),
+      andra ? h('form', { className:'ia-ny', style:{ margin:'0 0 14px' }, onSubmit:lagg }, h('input', { value:ny, maxLength:30, placeholder:'Till exempel: ingen mobil i sängen', 'aria-label':'Ny vana', onChange:function(e){ setNy(e.target.value); } }), h('button', { type:'submit' }, 'Lägg till')) : null,
+      andra && egna ? h('p', { className:'dov', style:{ margin:'0 0 10px' } }, 'Dina egna vanor kan du ta bort i listan.') : null,
+      lista, h('p', { className:'dov', style:{ marginTop:'14px' } }, props.summa));
   }
 
   // Läggtidsratten: dra månen, se hur mycket sömn det blir. 20:00 till 00:30.
@@ -110,5 +115,5 @@
           h('text', { x:C, y:C + (val ? 6 : 4), fontSize:val ? 38 : 26, fontWeight:600 }, val ? tmp.v : satta.length + '/' + n), h('text', { x:C, y:C + 22, fontSize:12, style:{ fill:'var(--d)' } }, val ? val.namn.toLowerCase() : 'satta'))),
       D.some(function(d){ return d.forra; }) ? h('p', { className:'dov', style:{ textAlign:'center', fontSize:'13px' } }, 'Streckad linje är ' + (props.forraNamn || 'förra månaden') + '.') : null);
   }
-  window.Interaktiv = { Dag: Dag, Ratt: Ratt, Fokus: Fokus, Hjul: Hjul };
+  window.Interaktiv = { Dag: Dag, Vanor: Vanor, Ratt: Ratt, Fokus: Fokus, Hjul: Hjul };
 })();
