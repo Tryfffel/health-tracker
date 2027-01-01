@@ -153,7 +153,7 @@
   </style>
   <link rel="stylesheet" href="glas.css?v=2026122804">
   <link rel="stylesheet" href="interaktiv.css?v=2026122901">
-  <script>window.APP_VERSION = "v1/1 kl 17:10";</script>
+  <script>window.APP_VERSION = "v1/1 kl 17:20";</script>
   <script src="charts.js"></script>
   <script src="analytics.js?v=2026122501"></script>
   <script src="yoga.js?v=2026122802"></script>
@@ -3157,9 +3157,12 @@ function WeightStepTracker() {
     ouraData.forEach(function(r){ if (r && r.steps != null) steg[r.date] = r.steps; });
     var bak = function(n){ var x = new Date(idag); x.setDate(x.getDate() - n); return ymd(x); };
     var snittSteg = function(a, b){ var v = Object.keys(steg).filter(function(k){ return k >= a && k <= b && k < idagK; }).map(function(k){ return steg[k]; }); return v.length ? v.reduce(function(x, z){ return x + z; }, 0) / v.length : null; };
-    // All träning och rörelse: Ouras minuter i måttligt och högt tempo, promenader ingår. Inget läggs till från loggade pass, då skulle gym räknas dubbelt.
+    // All träning och rörelse: Ouras minuter i måttligt och högt tempo, promenader ingår. Loggade pass räknas också:
+    // per dag gäller det högsta av Oura och summan av det loggade, så att samma promenad aldrig räknas två gånger. Lugna kvällspass är vila och räknas inte.
     var aktiv = ouraData.filter(function(r){ return r && r.med_act_min != null; }).map(function(r){ return { d: r.date, t: (r.med_act_min + (r.high_act_min || 0)) / 60 }; });
-    var aktivT = function(a, b){ return aktiv.filter(function(x){ return x.d >= a && x.d <= b; }).reduce(function(s, x){ return s + x.t; }, 0); };
+    var aktDag = {}, loggDag = {}; aktiv.forEach(function(x){ aktDag[x.d] = x.t; });
+    workouts.forEach(function(w){ if (!w || !w.date || w.yoga === 'legs-wall' || w.yoga === 'D0LvavdptdM') return; loggDag[w.date] = (loggDag[w.date] || 0) + (parseFloat(w.duration) || 0) / 60; });
+    var aktivT = function(a, b){ return Object.keys(Object.assign({}, aktDag, loggDag)).filter(function(k){ return k >= a && k <= b; }).reduce(function(s, k){ return s + Math.max(aktDag[k] || 0, loggDag[k] || 0); }, 0); };
     var ref = start ? S : idag, r90 = new Date(ref); r90.setDate(r90.getDate() - 90); // fast förslag under året: 90 dagar före årsskiftet
     var a90 = aktiv.filter(function(x){ return x.d >= ymd(r90) && x.d < ymd(ref); }), aSnitt = a90.length >= 14 ? a90.reduce(function(s, x){ return s + x.t; }, 0) / a90.length : null;
     var somnSnitt = function(a, b){ var v = ouraData.filter(function(r){ return r && r.date >= a && r.date <= b && r.total_sleep_min > 0; }).map(function(r){ return r.total_sleep_min / 60; }); return v.length ? v.reduce(function(x, z){ return x + z; }, 0) / v.length : null; };
@@ -3214,7 +3217,7 @@ function WeightStepTracker() {
     var kropp = function(key, namn){ var l = matt(key), fore = l.filter(function(x){ return x.d < aS; }).pop(), iAr = l.filter(function(x){ return x.d >= aS && x.d <= aE; }), sist = iAr[iAr.length - 1] || fore; return { key: key, namn: namn, kropp: true, mal: M[key], nu: sist ? sist.v : null, fran: fore ? fore.v : iAr[0] ? iAr[0].v : null, dec: 1, steg: 0.5, kort: 'cm' }; };
     var gymN = pass('Styrketräning', aS, aE).length, yogaT = tim(pass('Yoga', aS, aE));
     var kortLista = [
-      kortet({ key: 'totalt', namn: 'All träning', mal: M.totalt, nu: aktivT(aS, aE), enh: 'timmar', kort: 'h', steg: 10, nyss: aktivT(bak(56), bak(1)) / 8, not: 'Promenader, gym och allt annat i minst måttligt tempo. Räknas automatiskt från Oura.' }),
+      kortet({ key: 'totalt', namn: 'All träning', mal: M.totalt, nu: aktivT(aS, aE), dec: 1, enh: 'timmar', kort: 'h', steg: 10, nyss: aktivT(bak(56), bak(1)) / 8, not: 'Från Oura och det du loggar. Varje dag räknas det högsta av dem, så att samma pass inte räknas dubbelt.' }),
       kortet({ key: 'gym', namn: 'Gym', mal: M.gym, nu: gymN, enh: 'pass', kort: 'pass', nyss: pass('Styrketräning', v8, idagK).length / 8 }),
       kortet({ key: 'yoga', namn: 'Yoga', mal: M.yoga, nu: yogaT, enh: 'timmar', kort: 'h', nyss: tim(pass('Yoga', v8, idagK)) / 8 }),
       kortet({ key: 'steg', namn: 'Steg per dag', mal: M.steg, nu: start ? snittSteg(aS, aE) : null, enh: 'i snitt', kort: '', snitt: true, steg: 500, s90: s90 }),
